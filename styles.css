@@ -16,3 +16,18 @@
 .variant-select{display:block;width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:4px;background:#fffefa;color:var(--ink);font:13px "DM Sans",sans-serif}
 .variant-select:focus{outline:2px solid var(--orange);outline-offset:2px}
 .cart-row small{color:var(--muted);line-height:1.7}
+/* MYDIGI product image display */
+.product-image {
+  width: 100%;
+  height: 250px;
+  object-fit: contain;
+  object-position: center;
+  padding: 12px;
+  background: #f7f4ed;
+}
+
+@media (max-width: 420px) {
+  .product-image {
+    height: 210px;
+  }
+}
