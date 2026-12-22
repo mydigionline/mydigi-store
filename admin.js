@@ -95,7 +95,41 @@ function fillForm(p){
   $("#product-form").addEventListener("submit",async e=>{
     e.preventDefault();say("#save-message","Saving…");
     const id=$("#product-id").value;
-    const payload={name:$("#name").value.trim(),slug:slugify($("#slug").value),category_id:$("#category").value||null,description:$("#description").value.trim()||null,image_url:$("#image-url").value.trim()||null,selling_price:Number($("#selling-price").value),is_published:$("#published").checked};
+    const sellingPrice=Number($("#selling-price").value);
+const offerInput=$("#offer-price").value.trim();
+const offerPrice=offerInput?Number(offerInput):null;
+const startInput=$("#offer-start").value;
+const endInput=$("#offer-end").value;
+const offerEnabled=$("#offer-enabled").checked;
+
+if(offerPrice!==null&&(!Number.isFinite(offerPrice)||offerPrice<=0||offerPrice>=sellingPrice)){
+  say("#save-message","Offer price must be greater than zero and lower than selling price.",true);
+  return;
+}
+
+if(offerEnabled&&(!offerPrice||!startInput||!endInput)){
+  say("#save-message","Enter offer price, start time and end time.",true);
+  return;
+}
+
+if(startInput&&endInput&&new Date(endInput)<=new Date(startInput)){
+  say("#save-message","Offer end time must be after start time.",true);
+  return;
+}
+
+const payload={
+  name:$("#name").value.trim(),
+  slug:slugify($("#slug").value),
+  category_id:$("#category").value||null,
+  description:$("#description").value.trim()||null,
+  image_url:$("#image-url").value.trim()||null,
+  selling_price:sellingPrice,
+  offer_price:offerPrice,
+  offer_starts_at:startInput?new Date(startInput).toISOString():null,
+  offer_ends_at:endInput?new Date(endInput).toISOString():null,
+  offer_enabled:offerEnabled,
+  is_published:$("#published").checked
+};
     try{
       let productId=id;
       if(id){const r=await db.from("products").update(payload).eq("id",id).select("id").single();if(r.error)throw r.error;productId=r.data.id;}
