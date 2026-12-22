@@ -39,7 +39,7 @@
     $("#category").innerHTML='<option value="">Uncategorised</option>'+categories.filter(c=>c.is_active).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
     $("#category-items").innerHTML=categories.map(c=>`<span class="category-chip">${esc(c.name)}${c.is_active?"":" (inactive)"}<button type="button" data-toggle-category="${c.id}" data-active="${c.is_active}" aria-label="Toggle ${esc(c.name)}">${c.is_active?"×":"+"}</button></span>`).join("")||'<p class="empty">No categories yet.</p>';
   }
-  <td>${money(p.selling_price)}</td>
+  function renderProducts(){
     const q=$("#filter").value.trim().toLowerCase();
     const rows=products.filter(p=>(p.name+" "+p.slug).toLowerCase().includes(q));
     $("#products-body").innerHTML=rows.length?rows.map(p=>{
