@@ -92,7 +92,7 @@ async function loadCatalogue(){
   try{
     const [cr,pr]=await Promise.all([
       db.from("categories").select("name").eq("is_active",true).order("name"),
-      db.from("products").select("id,name,description,image_url,selling_price,category_id,categories(name)").eq("is_published",true).order("created_at",{ascending:false})
+      db.from("products").select("id,name,description,image_url,selling_price,offer_price,offer_starts_at,offer_ends_at,offer_enabled,category_id,categories(name)").eq("is_published",true).order("created_at",{ascending:false})
     ]);
     if(cr.error)throw cr.error;
     if(pr.error)throw pr.error;
