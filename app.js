@@ -22,6 +22,7 @@ function renderCategories(){
   $("#category-list").innerHTML=categories.map(c=>`<button class="category-chip ${c===selectedCategory?"active":""}" data-category="${safe(c)}">${safe(c)}</button>`).join("");
 }
 
+
 function renderProducts(){
   const q=$("#search").value.trim().toLowerCase();
   const shown=products.filter(p=>(selectedCategory==="All"||p.category===selectedCategory)&&(`${p.name} ${p.category}`.toLowerCase().includes(q)));
@@ -33,6 +34,27 @@ function renderProducts(){
         <option value="">Select a colour</option>
         ${variants.map(v=>`<option value="${safe(v.id)}">${safe(v.variant_name)}</option>`).join("")}
       </select>`:"";
+
+    const regularPrice=Number(p.selling_price);
+    const offerPrice=Number(p.offer_price);
+    const offerStart=p.offer_starts_at?new Date(p.offer_starts_at).getTime():NaN;
+    const offerEnd=p.offer_ends_at?new Date(p.offer_ends_at).getTime():NaN;
+    const now=Date.now();
+
+    const offerActive=
+      p.offer_enabled===true &&
+      Number.isFinite(offerPrice) &&
+      offerPrice>0 &&
+      offerPrice<regularPrice &&
+      Number.isFinite(offerStart) &&
+      Number.isFinite(offerEnd) &&
+      offerStart<=now &&
+      now<offerEnd;
+
+    const priceDisplay=offerActive
+      ? `<del>${money(regularPrice)}</del> ${money(offerPrice)}`
+      : money(regularPrice);
+
     return `<article class="product-card">
       ${p.image_url?`<img class="product-image" data-product-image="${safe(p.id)}" src="${safe(p.image_url)}" alt="${safe(p.name)}" loading="lazy">`:`<div class="product-art" data-product-image="${safe(p.id)}">${safe(p.mark||"MYD")}</div>`}
       <div class="product-info">
@@ -40,7 +62,7 @@ function renderProducts(){
         <h3>${safe(p.name)}</h3>
         ${variantControl}
         <div class="product-bottom">
-          <span class="price">${money(p.selling_price)}</span>
+          <span class="price">${priceDisplay}</span>
           <button class="add-button" data-add="${safe(p.id)}" ${String(p.id).startsWith("demo-")?"disabled title='Sample preview only'":""}>${String(p.id).startsWith("demo-")?"Preview only":"Add to cart"}</button>
         </div>
       </div>
