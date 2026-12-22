@@ -47,15 +47,44 @@
       return `<tr><td><strong>${esc(p.name)}</strong><small>${esc(p.slug)}</small></td><td>${money(p.selling_price)}</td><td>${money(p.unit_cost)}</td><td>${margin.toFixed(1)}%</td><td><span class="status ${p.is_published?"live":""}">${p.is_published?"Published":"Draft"}</span></td><td><div class="row-actions"><button data-edit="${p.id}">Edit</button><button data-delete="${p.id}">Delete</button></div></td></tr>`;
     }).join(""):'<tr><td colspan="6" class="empty">No products found.</td></tr>';
   }
-  function resetForm(){
-    $("#product-form").reset();$("#product-id").value="";$("#unit-cost").value="0";$("#form-title").textContent="Add product";$("#save-message").textContent="";$("#margin-preview").textContent="—";
-  }
-  function fillForm(p){
-    $("#product-id").value=p.id;$("#name").value=p.name;$("#slug").value=p.slug;$("#category").value=p.category_id||"";
-    $("#image-url").value=p.image_url||"";$("#description").value=p.description||"";
-    $("#selling-price").value=p.selling_price;$("#unit-cost").value=p.unit_cost;$("#published").checked=p.is_published;
-    $("#form-title").textContent="Edit product";updateMargin();window.scrollTo({top:0,behavior:"smooth"});
-  }
+  function toLocalInput(value){
+  if(!value)return "";
+  const d=new Date(value);
+  const pad=n=>String(n).padStart(2,"0");
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function resetForm(){
+  $("#product-form").reset();
+  $("#product-id").value="";
+  $("#unit-cost").value="0";
+  $("#offer-price").value="";
+  $("#offer-start").value="";
+  $("#offer-end").value="";
+  $("#offer-enabled").checked=false;
+  $("#form-title").textContent="Add product";
+  $("#save-message").textContent="";
+  $("#margin-preview").textContent="—";
+}
+
+function fillForm(p){
+  $("#product-id").value=p.id;
+  $("#name").value=p.name;
+  $("#slug").value=p.slug;
+  $("#category").value=p.category_id||"";
+  $("#image-url").value=p.image_url||"";
+  $("#description").value=p.description||"";
+  $("#selling-price").value=p.selling_price;
+  $("#unit-cost").value=p.unit_cost;
+  $("#published").checked=p.is_published;
+  $("#offer-price").value=p.offer_price??"";
+  $("#offer-start").value=toLocalInput(p.offer_starts_at);
+  $("#offer-end").value=toLocalInput(p.offer_ends_at);
+  $("#offer-enabled").checked=p.offer_enabled===true;
+  $("#form-title").textContent="Edit product";
+  updateMargin();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
   function updateMargin(){
     const price=Number($("#selling-price").value),cost=Number($("#unit-cost").value);
     $("#margin-preview").textContent=price>0?`${money(price-cost)} · ${((price-cost)/price*100).toFixed(1)}%`:"—";
