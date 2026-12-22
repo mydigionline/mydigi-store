@@ -23,7 +23,7 @@
   function showLogin(){ $("#login-panel").hidden=false;$("#admin-panel").hidden=true;$("#logout").hidden=true; }
   async function loadAll(){
     const [p,c,k]=await Promise.all([
-      db.from("products").select("id,name,slug,description,image_url,selling_price,is_published,category_id,created_at,product_costs(unit_cost)").order("created_at",{ascending:false}),
+      db.from("products").select("id,name,slug,description,image_url,selling_price,offer_price,offer_starts_at,offer_ends_at,offer_enabled,is_published,category_id,created_at,product_costs(unit_cost)").order("created_at",{ascending:false}),
       db.from("categories").select("id,name,slug,is_active").order("name"),
       db.from("categories").select("id",{count:"exact",head:true})
     ]);
