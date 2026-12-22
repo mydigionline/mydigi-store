@@ -102,8 +102,8 @@ const startInput=$("#offer-start").value;
 const endInput=$("#offer-end").value;
 const offerEnabled=$("#offer-enabled").checked;
 
-if(offerPrice!==null&&(!Number.isFinite(offerPrice)||offerPrice<=0||offerPrice>=sellingPrice)){
-  say("#save-message","Offer price must be greater than zero and lower than selling price.",true);
+if(offerEnabled&&(!offerPrice||offerPrice<=0||offerPrice>=sellingPrice)){
+  say("#save-message","Enter a valid offer price below the selling price.",true);
   return;
 }
 
