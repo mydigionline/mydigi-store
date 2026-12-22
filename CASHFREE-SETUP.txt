@@ -1,0 +1,87 @@
+# MYDIGI Store — Cashfree Hosted Checkout V1
+
+This package preserves the existing catalogue and Admin files and adds a server-verified Cashfree checkout.
+
+## Important
+- This is a **sandbox/test integration** until `CASHFREE_ENV` is changed to `production` and production Cashfree credentials are saved in Supabase.
+- Never put `CASHFREE_SECRET_KEY` or the Supabase service-role key in `config.js`, GitHub, or browser code.
+- The browser sends product IDs and quantities only. The Edge Function re-reads published product prices from Supabase and calculates the amount itself.
+- No supplier API, stock reservation, shipping fee calculation, refunds, or fulfilment automation is included.
+- Orders are created as `payment_pending`; they become `paid` only after server-side Cashfree verification or a valid signed webhook.
+
+## Files changed / added
+- Updated `index.html`, `styles.css`, `app.js`
+- `supabase/cashfree-v1-migration.sql`
+- `supabase/functions/cashfree-create-order/index.ts`
+- `supabase/functions/cashfree-verify-payment/index.ts`
+- `supabase/functions/cashfree-webhook/index.ts`
+- `supabase/config.toml`
+
+## Setup — do these in order
+
+### 1. Update GitHub
+In `mydigionline/mydigi-store`, replace these existing root files:
+- `index.html`
+- `styles.css`
+- `app.js`
+
+Upload the new folder/files:
+- `supabase/cashfree-v1-migration.sql`
+- `supabase/config.toml`
+- `supabase/functions/cashfree-create-order/index.ts`
+- `supabase/functions/cashfree-verify-payment/index.ts`
+- `supabase/functions/cashfree-webhook/index.ts`
+
+Do not replace `config.js`, `admin.html`, `admin.js`, `admin.css`, or the existing `schema.sql`.
+
+### 2. Run the database migration once
+Supabase project: `jtnbgijafhvnnmiklohr` → SQL Editor.
+Open `supabase/cashfree-v1-migration.sql` in GitHub, copy all SQL, paste into SQL Editor, and Run once.
+Do not rerun the original `schema.sql`.
+
+### 3. Check Supabase Edge Function secrets
+Supabase → Edge Functions → Secrets. Confirm these exist (do not send them to anyone):
+- `CASHFREE_APP_ID`
+- `CASHFREE_SECRET_KEY`
+- `CASHFREE_ENV` = `sandbox`
+- `SUPABASE_URL` (usually supplied automatically by Supabase)
+- Supabase's privileged server key is injected into Edge Functions (`SUPABASE_SERVICE_ROLE_KEY` on legacy-key projects, or `SUPABASE_SECRET_KEYS` on newer-key projects). The code supports both. Do not create a custom secret with a `SUPABASE_` name.
+
+Keep the Cashfree **test** App ID and Secret Key for this first test.
+
+### 4. Deploy three Edge Functions
+Create and deploy these exact function names in the NEW Supabase project:
+1. `cashfree-create-order` — source: `supabase/functions/cashfree-create-order/index.ts`
+2. `cashfree-verify-payment` — source: `supabase/functions/cashfree-verify-payment/index.ts`
+3. `cashfree-webhook` — source: `supabase/functions/cashfree-webhook/index.ts`
+
+For each function, turn **Verify JWT** off / set `verify_jwt = false`. These endpoints are public entry points; the create function validates every product and price server-side, verification checks Cashfree directly, and the webhook validates Cashfree's HMAC signature. Do not add a service-role key to the browser.
+
+### 5. Configure Cashfree webhook (recommended before real use)
+Cashfree Dashboard → Payment Gateway → Developers / Webhooks (menu wording may vary).
+Add the URL:
+`https://jtnbgijafhvnnmiklohr.supabase.co/functions/v1/cashfree-webhook`
+
+Select order/payment success and order expiry/failure events if the dashboard offers them. Save. Use Cashfree's test webhook facility if available.
+
+### 6. Deploy website
+Cloudflare Worker is connected to GitHub. After the GitHub commit, wait for its deployment, then open:
+`https://mydigi-store.mydigibbsr.workers.dev`
+
+### 7. Sandbox test
+1. Ensure at least one real Supabase product is Published (not a demo sample).
+2. Add it to cart and open Checkout.
+3. Enter a real delivery address and mobile number. Sandbox payments do not collect real money.
+4. Complete a Cashfree sandbox payment using the test payment method details shown in Cashfree's current sandbox documentation.
+5. Confirm the browser returns to MYDIGI Store and displays payment success.
+6. In Supabase Table Editor → `orders`, confirm the order's `payment_status` is `paid` and `status` is `paid`.
+7. Confirm the corresponding `order_items` rows exist.
+
+Do not switch to production until the sandbox test passes and Cashfree production credentials/KYC are confirmed.
+
+## Scope and known limitations
+- Customer checkout is guest checkout; no customer account is required.
+- Shipping amount is currently ₹0. No courier calculation is connected.
+- No inventory/stock deduction or supplier order submission is implemented.
+- Admin V1 still manages products/categories; it does not yet include order management.
+- A payment may remain pending if the customer closes the browser; the webhook updates it when configured. The return page also asks Cashfree directly for the current status.
