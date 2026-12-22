@@ -1,0 +1,9 @@
+
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /admin.js
+Disallow: /admin.css
+Disallow: /config.js
+
+Sitemap: https://mydigi-store.mydigibbsr.workers.dev/sitemap.xml
