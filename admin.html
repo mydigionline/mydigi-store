@@ -38,7 +38,9 @@
           <label>Category<select id="category"><option value="">Uncategorised</option></select></label>
           <label>Image URL<input id="image-url" type="url" placeholder="https://…"></label>
           <label class="wide">Description<textarea id="description" rows="3"></textarea></label>
-          <label>Offer price (₹)
+          <label>Selling price (₹)
+  <input id="selling-price" type="number" min="0" step="0.01" required>
+          </label>
   <input id="offer-price" type="number" min="0" step="0.01" placeholder="Leave blank for no offer">
 </label>
 <label>Offer starts
