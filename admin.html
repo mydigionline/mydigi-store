@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f4ed">
+  <title>MYDIGI Store — Admin</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <header><a href="./" class="brand">MYDIGI <b>STORE</b> <span>ADMIN</span></a><button id="logout" hidden>Sign out</button></header>
+  <main>
+    <section id="login-panel" class="panel login-panel">
+      <p class="eyebrow">PRIVATE ADMIN AREA</p><h1>Store administration</h1>
+      <p>Sign in with the admin account created in Supabase Authentication.</p>
+      <form id="login-form">
+        <label>Email<input id="email" type="email" autocomplete="username" required></label>
+        <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+        <button class="primary" type="submit">Sign in</button>
+      </form><p id="login-message" class="message"></p>
+    </section>
+    <section id="admin-panel" hidden>
+      <div class="welcome"><div><p class="eyebrow">MYDIGI STORE</p><h1>Admin dashboard</h1><p id="admin-email"></p></div></div>
+      <div class="stats">
+        <article class="panel"><span>Products</span><strong id="product-count">0</strong></article>
+        <article class="panel"><span>Published</span><strong id="published-count">0</strong></article>
+        <article class="panel"><span>Categories</span><strong id="category-count">0</strong></article>
+      </div>
+      <section class="panel">
+        <div class="section-head"><div><p class="eyebrow">CATALOGUE</p><h2 id="form-title">Add product</h2></div><button id="reset-form" type="button" class="secondary">New product</button></div>
+        <form id="product-form" class="product-form">
+          <input id="product-id" type="hidden">
+          <label>Product name<input id="name" required maxlength="180"></label>
+          <label>URL slug<input id="slug" required maxlength="180" placeholder="product-name"></label>
+          <label>Category<select id="category"><option value="">Uncategorised</option></select></label>
+          <label>Image URL<input id="image-url" type="url" placeholder="https://…"></label>
+          <label class="wide">Description<textarea id="description" rows="3"></textarea></label>
+          <label>Selling price (₹)<input id="selling-price" type="number" min="0" step="0.01" required></label>
+          <label>Unit cost (₹)<input id="unit-cost" type="number" min="0" step="0.01" required value="0"></label>
+          <div class="margin-box"><span>Gross margin</span><strong id="margin-preview">—</strong></div>
+          <label class="check"><input id="published" type="checkbox"> Publish product</label>
+          <div class="wide actions"><button class="primary" type="submit">Save product</button><span id="save-message" class="message"></span></div>
+        </form>
+      </section>
+      <section class="panel">
+        <div class="section-head"><div><p class="eyebrow">PRODUCTS</p><h2>Manage catalogue</h2></div><input id="filter" class="filter" placeholder="Search products…"></div>
+        <div class="table-wrap"><table><thead><tr><th>Product</th><th>Price</th><th>Cost</th><th>Margin</th><th>Status</th><th>Action</th></tr></thead><tbody id="products-body"><tr><td colspan="6">Loading…</td></tr></tbody></table></div>
+      </section>
+      <section class="panel">
+        <p class="eyebrow">CATEGORIES</p><h2>Manage categories</h2>
+        <form id="category-form" class="category-form"><input id="category-name" placeholder="New category name" required><input id="category-slug" placeholder="category-slug" required><button class="primary" type="submit">Add category</button></form>
+        <div id="category-items" class="category-items"></div>
+      </section>
+      <p class="footnote">Admin V1 manages catalogue data only. Checkout, payments, inventory sync and supplier fulfilment are not enabled.</p>
+    </section>
+    <p id="global-error" class="message error"></p>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
+  <script src="config.js"></script><script src="admin.js"></script>
+</body></html>

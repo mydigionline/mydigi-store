@@ -1,0 +1,49 @@
+MYDIGI STORE — ADMIN V1 SETUP
+
+IMPORTANT
+- This package is for the NEW Supabase project jtnbgijafhvnnmiklohr only.
+- Do not run the original supabase/schema.sql again.
+- Do not put a Supabase secret/service_role key in any browser file.
+
+1) Upload these files to the ROOT of GitHub repository mydigionline/mydigi-store:
+   config.js
+   admin.html
+   admin.css
+   admin.js
+   supabase/admin-v1-migration.sql
+
+   config.js is included because the current main branch was checked and it was missing.
+   It contains only the project's browser-safe publishable key.
+
+2) Supabase SQL Editor:
+   Open the NEW project, open supabase/admin-v1-migration.sql from GitHub,
+   copy its full contents into SQL Editor, and Run once.
+
+3) Create your admin login:
+   Supabase Dashboard > Authentication > Users > Add user.
+   Create your own email/password and confirm the user.
+   Copy that user's UUID from the Users list.
+
+4) Grant admin membership:
+   In SQL Editor run this separately, replacing the placeholder UUID:
+   insert into public.admin_users (user_id)
+   values ('PASTE-YOUR-AUTH-USER-UUID-HERE');
+
+   Do not give admin access to any other user.
+
+5) Open:
+   https://mydigi-store.mydigibbsr.workers.dev/admin.html
+   Sign in with the Auth email/password created in step 3.
+
+6) Test:
+   - Add one draft product with a small test price and cost.
+   - Confirm it appears in Admin as Draft.
+   - Publish it and confirm it appears on the public storefront.
+   - Confirm a signed-out visitor cannot open Admin data or product costs.
+
+SECURITY / SCOPE
+- Public visitors can read only active categories and published products.
+- Admin CRUD is protected by Supabase Auth + admin_users membership + RLS.
+- Product cost is stored in product_costs, separate from public products.
+- No checkout, payment gateway, order placement, supplier API, stock sync or fulfilment is activated.
+- If the migration reports an error, stop and share the exact error; do not repeatedly rerun it.
