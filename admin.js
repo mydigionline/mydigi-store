@@ -23,13 +23,12 @@
   function showLogin(){ $("#login-panel").hidden=false;$("#admin-panel").hidden=true;$("#logout").hidden=true; }
   async function loadAll(){
     const [p,c,k]=await Promise.all([
-      db.from("products").select("id,name,slug,description,image_url,selling_price,offer_price,offer_starts_at,offer_ends_at,offer_enabled,is_published,category_id,created_at,product_costs(unit_cost)").order("created_at",{ascending:false}),
+      db.from("products").select("id,name,slug,description,image_url,selling_price,offer_price,offer_enabled,stock_status,is_published,category_id,created_at").order("created_at",{ascending:false}),
       db.from("categories").select("id,name,slug,is_active").order("name"),
       db.from("categories").select("id",{count:"exact",head:true})
     ]);
     if(p.error) throw p.error;if(c.error) throw c.error;
-    products=(p.data||[]).map(x=>{const pc=Array.isArray(x.product_costs)?x.product_costs[0]:x.product_costs;return {...x,unit_cost:pc?.unit_cost??0};});
-    categories=c.data||[];
+    products=p.data||[]; categories=c.data||[];
     $("#product-count").textContent=products.length;
     $("#published-count").textContent=products.filter(x=>x.is_published).length;
     $("#category-count").textContent=k.count??categories.length;
@@ -42,100 +41,48 @@
   function renderProducts(){
     const q=$("#filter").value.trim().toLowerCase();
     const rows=products.filter(p=>(p.name+" "+p.slug).toLowerCase().includes(q));
-    $("#products-body").innerHTML=rows.length?rows.map(p=>{
-      const margin=Number(p.selling_price)>0?((Number(p.selling_price)-Number(p.unit_cost))/Number(p.selling_price))*100:0;
-      return `<tr><td><strong>${esc(p.name)}</strong><small>${esc(p.slug)}</small></td><td>${money(p.selling_price)}</td><td>${money(p.unit_cost)}</td><td>${margin.toFixed(1)}%</td><td><span class="status ${p.is_published?"live":""}">${p.is_published?"Published":"Draft"}</span></td><td><div class="row-actions"><button data-edit="${p.id}">Edit</button><button data-delete="${p.id}">Delete</button></div></td></tr>`;
-    }).join(""):'<tr><td colspan="6" class="empty">No products found.</td></tr>';
+    $("#products-body").innerHTML=rows.length?rows.map(p=>`<tr>
+      <td><strong>${esc(p.name)}</strong><small>${esc(p.slug)}</small></td>
+      <td>${money(p.selling_price)}</td><td>${p.offer_enabled&&Number(p.offer_price)>0&&Number(p.offer_price)<Number(p.selling_price)?money(p.offer_price):"—"}</td>
+      <td><span class="status ${p.stock_status==="in_stock"?"live":""}">${p.stock_status==="in_stock"?"In Stock":"Out of Stock"}</span></td>
+      <td><span class="status ${p.is_published?"live":""}">${p.is_published?"Published":"Draft"}</span></td>
+      <td><div class="row-actions"><button data-edit="${p.id}">Edit</button><button data-delete="${p.id}">Delete</button></div></td>
+    </tr>`).join(""):'<tr><td colspan="6" class="empty">No products found.</td></tr>';
   }
-  function toLocalInput(value){
-  if(!value)return "";
-  const d=new Date(value);
-  const pad=n=>String(n).padStart(2,"0");
-  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
-
-function resetForm(){
-  $("#product-form").reset();
-  $("#product-id").value="";
-  $("#unit-cost").value="0";
-  $("#offer-price").value="";
-  $("#offer-start").value="";
-  $("#offer-end").value="";
-  $("#offer-enabled").checked=false;
-  $("#form-title").textContent="Add product";
-  $("#save-message").textContent="";
-  $("#margin-preview").textContent="—";
-}
-
-function fillForm(p){
-  $("#product-id").value=p.id;
-  $("#name").value=p.name;
-  $("#slug").value=p.slug;
-  $("#category").value=p.category_id||"";
-  $("#image-url").value=p.image_url||"";
-  $("#description").value=p.description||"";
-  $("#selling-price").value=p.selling_price;
-  $("#unit-cost").value=p.unit_cost;
-  $("#published").checked=p.is_published;
-  $("#offer-price").value=p.offer_price??"";
-  $("#offer-start").value=toLocalInput(p.offer_starts_at);
-  $("#offer-end").value=toLocalInput(p.offer_ends_at);
-  $("#offer-enabled").checked=p.offer_enabled===true;
-  $("#form-title").textContent="Edit product";
-  updateMargin();
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-  function updateMargin(){
-    const price=Number($("#selling-price").value),cost=Number($("#unit-cost").value);
-    $("#margin-preview").textContent=price>0?`${money(price-cost)} · ${((price-cost)/price*100).toFixed(1)}%`:"—";
+  function resetForm(){
+    $("#product-form").reset();$("#product-id").value="";$("#offer-price").value="";
+    $("#offer-enabled").checked=false;$("#stock-status").value="in_stock";
+    $("#form-title").textContent="Add product";$("#save-message").textContent="";
+  }
+  function fillForm(p){
+    $("#product-id").value=p.id;$("#name").value=p.name;$("#slug").value=p.slug;
+    $("#category").value=p.category_id||"";$("#image-url").value=p.image_url||"";
+    $("#description").value=p.description||"";$("#selling-price").value=p.selling_price;
+    $("#offer-price").value=p.offer_price??"";$("#offer-enabled").checked=p.offer_enabled===true;
+    $("#stock-status").value=p.stock_status||"in_stock";$("#published").checked=p.is_published;
+    $("#form-title").textContent="Edit product";window.scrollTo({top:0,behavior:"smooth"});
   }
   $("#name").addEventListener("input",()=>{if(!$("#product-id").value)$("#slug").value=slugify($("#name").value);});
-  $("#selling-price").addEventListener("input",updateMargin);$("#unit-cost").addEventListener("input",updateMargin);
   $("#reset-form").addEventListener("click",resetForm);$("#filter").addEventListener("input",renderProducts);
   $("#product-form").addEventListener("submit",async e=>{
     e.preventDefault();say("#save-message","Saving…");
-    const id=$("#product-id").value;
-    const sellingPrice=Number($("#selling-price").value);
-const offerInput=$("#offer-price").value.trim();
-const offerPrice=offerInput?Number(offerInput):null;
-const startInput=$("#offer-start").value;
-const endInput=$("#offer-end").value;
-const offerEnabled=$("#offer-enabled").checked;
-
-if(offerEnabled&&(!offerPrice||offerPrice<=0||offerPrice>=sellingPrice)){
-  say("#save-message","Enter a valid offer price below the selling price.",true);
-  return;
-}
-
-if(offerEnabled&&(!offerPrice||!startInput||!endInput)){
-  say("#save-message","Enter offer price, start time and end time.",true);
-  return;
-}
-
-if(startInput&&endInput&&new Date(endInput)<=new Date(startInput)){
-  say("#save-message","Offer end time must be after start time.",true);
-  return;
-}
-
-const payload={
-  name:$("#name").value.trim(),
-  slug:slugify($("#slug").value),
-  category_id:$("#category").value||null,
-  description:$("#description").value.trim()||null,
-  image_url:$("#image-url").value.trim()||null,
-  selling_price:sellingPrice,
-  offer_price:offerPrice,
-  offer_starts_at:startInput?new Date(startInput).toISOString():null,
-  offer_ends_at:endInput?new Date(endInput).toISOString():null,
-  offer_enabled:offerEnabled,
-  is_published:$("#published").checked
-};
+    const id=$("#product-id").value, sellingPrice=Number($("#selling-price").value);
+    const offerInput=$("#offer-price").value.trim(), offerPrice=offerInput?Number(offerInput):null;
+    const offerEnabled=$("#offer-enabled").checked;
+    if(!Number.isFinite(sellingPrice)||sellingPrice<=0){say("#save-message","Enter a valid regular price.",true);return;}
+    if(offerEnabled&&(!Number.isFinite(offerPrice)||offerPrice<=0||offerPrice>=sellingPrice)){
+      say("#save-message","Enter an offer price greater than zero and below the regular price.",true);return;
+    }
+    const payload={
+      name:$("#name").value.trim(),slug:slugify($("#slug").value),
+      category_id:$("#category").value||null,description:$("#description").value.trim()||null,
+      image_url:$("#image-url").value.trim()||null,selling_price:sellingPrice,
+      offer_price:offerPrice,offer_enabled:offerEnabled,stock_status:$("#stock-status").value,
+      is_published:$("#published").checked
+    };
     try{
-      let productId=id;
-      if(id){const r=await db.from("products").update(payload).eq("id",id).select("id").single();if(r.error)throw r.error;productId=r.data.id;}
-      else{const r=await db.from("products").insert(payload).select("id").single();if(r.error)throw r.error;productId=r.data.id;}
-      const cost=await db.from("product_costs").upsert({product_id:productId,unit_cost:Number($("#unit-cost").value),updated_at:new Date().toISOString()},{onConflict:"product_id"});
-      if(cost.error)throw cost.error;
+      const r=id?await db.from("products").update(payload).eq("id",id):await db.from("products").insert(payload);
+      if(r.error)throw r.error;
       resetForm();say("#save-message","Product saved.");await loadAll();
     }catch(err){say("#save-message",err.message||"Could not save product.",true);}
   });

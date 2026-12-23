@@ -1,6 +1,5 @@
 <!doctype html>
 <html lang="en">
-
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -9,7 +8,6 @@
   <meta name="robots" content="noindex, nofollow, noarchive">
   <link rel="stylesheet" href="admin.css">
 </head>
-  
 <body>
   <header><a href="./" class="brand">MYDIGI <b>STORE</b> <span>ADMIN</span></a><button id="logout" hidden>Sign out</button></header>
   <main>
@@ -38,40 +36,29 @@
           <label>Category<select id="category"><option value="">Uncategorised</option></select></label>
           <label>Image URL<input id="image-url" type="url" placeholder="https://…"></label>
           <label class="wide">Description<textarea id="description" rows="3"></textarea></label>
-          <label>Selling price (₹)
-  <input id="selling-price" type="number" min="0" step="0.01" required>
-</label>
-
-<label>Offer price (₹)
-  <input id="offer-price" type="number" min="0" step="0.01" placeholder="Leave blank for no offer">
-</label>
-
-<label>Offer starts
-  <input id="offer-start" type="datetime-local">
-</label>
-
-<label>Offer ends
-  <input id="offer-end" type="datetime-local">
-</label>
-<label class="check">
-  <input id="offer-enabled" type="checkbox"> Enable scheduled offer
-</label>
-          <label>Unit cost (₹)<input id="unit-cost" type="number" min="0" step="0.01" required value="0"></label>
-          <div class="margin-box"><span>Gross margin</span><strong id="margin-preview">—</strong></div>
+          <label>Regular price (₹)<input id="selling-price" type="number" min="0.01" step="0.01" required></label>
+          <label>Offer price (₹)<input id="offer-price" type="number" min="0.01" step="0.01" placeholder="Leave blank for no offer"></label>
+          <label class="check"><input id="offer-enabled" type="checkbox"> Enable offer</label>
+          <label>Stock status
+            <select id="stock-status" required>
+              <option value="in_stock">In Stock</option>
+              <option value="out_of_stock">Out of Stock</option>
+            </select>
+          </label>
           <label class="check"><input id="published" type="checkbox"> Publish product</label>
           <div class="wide actions"><button class="primary" type="submit">Save product</button><span id="save-message" class="message"></span></div>
         </form>
       </section>
       <section class="panel">
         <div class="section-head"><div><p class="eyebrow">PRODUCTS</p><h2>Manage catalogue</h2></div><input id="filter" class="filter" placeholder="Search products…"></div>
-        <div class="table-wrap"><table><thead><tr><th>Product</th><th>Price</th><th>Cost</th><th>Margin</th><th>Status</th><th>Action</th></tr></thead><tbody id="products-body"><tr><td colspan="6">Loading…</td></tr></tbody></table></div>
+        <div class="table-wrap"><table><thead><tr><th>Product</th><th>Regular price</th><th>Offer price</th><th>Stock</th><th>Status</th><th>Action</th></tr></thead><tbody id="products-body"><tr><td colspan="6">Loading…</td></tr></tbody></table></div>
       </section>
       <section class="panel">
         <p class="eyebrow">CATEGORIES</p><h2>Manage categories</h2>
         <form id="category-form" class="category-form"><input id="category-name" placeholder="New category name" required><input id="category-slug" placeholder="category-slug" required><button class="primary" type="submit">Add category</button></form>
         <div id="category-items" class="category-items"></div>
       </section>
-      <p class="footnote">Admin V1 manages catalogue data only. Checkout, payments, inventory sync and supplier fulfilment are not enabled.</p>
+      <p class="footnote">Manage catalogue content, prices, offer activation and stock status.</p>
     </section>
     <p id="global-error" class="message error"></p>
   </main>

@@ -4,38 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f5f0e7">
-
   <title>MYDIGI Store — Everything you need, one store.</title>
   <meta name="description" content="Discover useful products across everyday categories at MYDIGI Store. Everything you need, one store.">
-
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://mydigi-store.mydigibbsr.workers.dev/">
-
   <meta property="og:type" content="website">
   <meta property="og:title" content="MYDIGI Store — Everything you need, one store.">
   <meta property="og:description" content="Discover useful products across everyday categories at MYDIGI Store.">
   <meta property="og:url" content="https://mydigi-store.mydigibbsr.workers.dev/">
   <meta property="og:site_name" content="MYDIGI Store">
-
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="MYDIGI Store">
   <meta name="twitter:description" content="Everything you need, one store.">
-
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "OnlineStore",
-    "name": "MYDIGI Store",
-    "url": "https://mydigi-store.mydigibbsr.workers.dev/",
-    "description": "Discover useful products across everyday categories at MYDIGI Store.",
-    "currenciesAccepted": "INR",
-    "priceRange": "₹"
-  }
+  {"@context":"https://schema.org","@type":"OnlineStore","name":"MYDIGI Store","url":"https://mydigi-store.mydigibbsr.workers.dev/","description":"Discover useful products across everyday categories at MYDIGI Store.","currenciesAccepted":"INR","priceRange":"₹"}
   </script>
-
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="stock-status.css">
 </head>
-
 <body>
 <header class="site-header">
   <a class="brand" href="./"><span class="brand-mark">M</span><span>MYDIGI <b>STORE</b></span></a>
@@ -72,10 +58,7 @@
       <label>Email address<input name="email" type="email" autocomplete="email" required></label>
       <label>Mobile number<input name="phone" type="tel" autocomplete="tel" inputmode="tel" pattern="[+0-9 -]{10,16}" required></label>
       <label>Full delivery address<textarea name="address" autocomplete="street-address" rows="3" required minlength="8"></textarea></label>
-      <div class="checkout-grid">
-        <label>City<input name="city" autocomplete="address-level2" required></label>
-        <label>State<input name="state" autocomplete="address-level1" required></label>
-      </div>
+      <div class="checkout-grid"><label>City<input name="city" autocomplete="address-level2" required></label><label>State<input name="state" autocomplete="address-level1" required></label></div>
       <label>PIN code<input name="postal_code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label>
       <p id="checkout-message" class="checkout-message" role="status"></p>
       <button class="primary-button full-width" id="pay-button" type="submit">Proceed to Cashfree payment</button>
