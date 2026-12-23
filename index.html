@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f0e7">
+  <title>MYDIGI Store — Everything you need, one store.</title>
+  <meta name="description" content="Discover useful products across everyday categories at MYDIGI Store. Everything you need, one store.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://mydigi-store.mydigibbsr.workers.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MYDIGI Store — Everything you need, one store.">
+  <meta property="og:description" content="Discover useful products across everyday categories at MYDIGI Store.">
+  <meta property="og:url" content="https://mydigi-store.mydigibbsr.workers.dev/">
+  <meta property="og:site_name" content="MYDIGI Store">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="MYDIGI Store">
+  <meta name="twitter:description" content="Everything you need, one store.">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"OnlineStore","name":"MYDIGI Store","url":"https://mydigi-store.mydigibbsr.workers.dev/","description":"Discover useful products across everyday categories at MYDIGI Store.","currenciesAccepted":"INR","priceRange":"₹"}
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="stock-status.css">
+  <link rel="stylesheet" href="store-policy.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="./"><span class="brand-mark">M</span><span>MYDIGI <b>STORE</b></span></a>
+  <nav><a href="#categories">Categories</a><a href="#products">Shop</a><a href="#about">About</a></nav>
+  <button class="cart-button" id="open-cart">Cart <span id="cart-count">0</span></button>
+</header>
+<main>
+  <section class="hero">
+    <div><p class="eyebrow">WELCOME TO MYDIGI STORE</p><h1>Everything you need,<br><em>one store.</em></h1>
+      <p class="hero-text">Explore useful finds for your home, work and everyday life.</p><a class="primary-button" href="#products">Explore products</a></div>
+    <div class="hero-art" aria-hidden="true"><div class="art-circle"></div><div class="art-card card-one">HOME</div><div class="art-card card-two">STYLE</div><div class="art-card card-three">MORE</div></div>
+  </section>
+  <section class="section" id="categories"><div class="section-heading"><div><p class="eyebrow">BROWSE YOUR WAY</p><h2>Shop by category</h2></div></div><div class="category-list" id="category-list"></div></section>
+  <section class="section products-section" id="products">
+    <div class="section-heading"><div><p class="eyebrow">THE COLLECTION</p><h2>Featured products</h2></div><label class="search-box"><span class="sr-only">Search products</span><input id="search" type="search" placeholder="Search products…"></label></div>
+    <div class="notice" id="catalogue-notice">Connecting to the MYDIGI Store catalogue…</div><div class="product-grid" id="product-grid"></div>
+  </section>
+  <section class="about section" id="about"><p class="eyebrow">A BETTER WAY TO DISCOVER</p><h2>One place. Many possibilities.</h2><p>MYDIGI Store is an independent multi-category shopping destination. Product availability, delivery and return terms are shown with the product before checkout.</p></section>
+</main>
+<footer><a class="brand" href="./"><span class="brand-mark">M</span><span>MYDIGI <b>STORE</b></span></a><span>© <span id="year"></span> MYDIGI Store</span><span>Everything you need, one store.</span></footer>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+<aside class="cart-drawer" id="cart-drawer" aria-label="Shopping cart" aria-hidden="true">
+  <div class="drawer-heading"><h2>Your cart</h2><button id="close-cart" class="icon-button" aria-label="Close cart">×</button></div>
+  <div id="cart-items" class="cart-items"><p class="empty-cart">Your cart is empty.</p></div>
+  <div class="cart-total"><span>Subtotal (preview)</span><strong id="cart-total">₹0</strong></div>
+  <p class="cart-disclaimer">Your payment is processed securely by Cashfree. Product prices are confirmed by the store server.</p>
+  <button class="primary-button full-width" id="checkout" type="button">Continue to secure checkout</button>
+</aside>
+<div class="checkout-modal" id="checkout-modal" hidden>
+  <div class="checkout-panel" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+    <div class="drawer-heading"><h2 id="checkout-title">Delivery details</h2><button id="close-checkout" class="icon-button" type="button" aria-label="Close">×</button></div>
+    <form id="checkout-form">
+      <label>Full name<input name="name" autocomplete="name" required maxlength="100"></label>
+      <label>Email address<input name="email" type="email" autocomplete="email" required></label>
+      <label>Mobile number<input name="phone" type="tel" autocomplete="tel" inputmode="tel" pattern="[+0-9 -]{10,16}" required></label>
+      <label>Full delivery address<textarea name="address" autocomplete="street-address" rows="3" required minlength="8"></textarea></label>
+      <div class="checkout-grid"><label>City<input name="city" autocomplete="address-level2" required></label><label>State<input name="state" autocomplete="address-level1" required></label></div>
+      <label>PIN code<input name="postal_code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label>
+      <p id="checkout-message" class="checkout-message" role="status"></p>
+      <button class="primary-button full-width" id="pay-button" type="submit">Proceed to Cashfree payment</button>
+      <p class="cart-disclaimer">Prepaid orders only. You will be redirected to Cashfree. Your order is confirmed only after payment verification.</p>
+    </form>
+  </div>
+</div>
+<div class="payment-result" id="payment-result" hidden role="status"></div>
+<script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="store-policy.js"></script>
+</body>
+</html>
