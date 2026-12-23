@@ -1,0 +1,37 @@
+/* Compact expandable product information and delivery/return terms */
+.store-disclosure {
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.store-disclosure summary {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style-position: outside;
+  padding: 2px 0;
+}
+.store-disclosure summary:hover,
+.store-disclosure a {
+  color: var(--orange);
+}
+.store-disclosure p {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+.store-disclosure .product-description {
+  margin-top: 9px;
+}
+.store-disclosure a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.product-info .product-bottom {
+  flex-wrap: wrap;
+  gap: 10px;
+}
