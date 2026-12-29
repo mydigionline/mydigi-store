@@ -68,17 +68,17 @@ on conflict (slug) do update set
   product_type = 'domestic',
   qikink_enabled = true;
 
--- Variant labels are colour + size. Jacket SKUs are known; hoodie SKUs remain blank
--- until the exact BLACK Store SKUs are confirmed in Qikink SKU Descriptions.
+-- Variant labels are colour + size. These are the confirmed Qikink Store SKUs
+-- for the selected White jacket and Black hoodie variants.
 insert into public.product_variants (product_id, variant_name, qikink_sku, is_active)
 select p.id, v.variant_name, v.qikink_sku, true
 from public.products p
 join (values
   ('womens-aop-bomber-jacket', 'White / L', 'FAopWBrJac-Wh-L'),
   ('womens-aop-bomber-jacket', 'White / XL', 'FAopWBrJac-Wh-XL'),
-  ('trilayer-comfort-acid-wash-hoodie', 'Black / L', null::text),
-  ('trilayer-comfort-acid-wash-hoodie', 'Black / XL', null::text),
-  ('trilayer-comfort-acid-wash-hoodie', 'Black / XXL', null::text)
+  ('trilayer-comfort-acid-wash-hoodie', 'Black / L', 'UAHD-Bk-L'),
+  ('trilayer-comfort-acid-wash-hoodie', 'Black / XL', 'UAHD-Bk-XL'),
+  ('trilayer-comfort-acid-wash-hoodie', 'Black / XXL', 'UAHD-Bk-XXL')
 ) as v(slug, variant_name, qikink_sku) on p.slug = v.slug
 on conflict (product_id, variant_name) do update set
   qikink_sku = coalesce(excluded.qikink_sku, public.product_variants.qikink_sku),
