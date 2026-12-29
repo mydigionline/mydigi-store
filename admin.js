@@ -23,7 +23,7 @@
   function showLogin(){ $("#login-panel").hidden=false;$("#admin-panel").hidden=true;$("#logout").hidden=true; }
   async function loadAll(){
     const [p,c,k]=await Promise.all([
-      db.from("products").select("id,name,slug,description,image_url,selling_price,offer_price,offer_enabled,stock_status,product_type,is_published,category_id,created_at").order("created_at",{ascending:false}),
+      db.from("products").select("id,name,slug,description,image_url,selling_price,offer_price,offer_enabled,stock_status,product_type,qikink_enabled,is_published,category_id,created_at").order("created_at",{ascending:false}),
       db.from("categories").select("id,name,slug,is_active").order("name"),
       db.from("categories").select("id",{count:"exact",head:true})
     ]);
@@ -52,12 +52,12 @@
   }
   function resetForm(){
     $("#product-form").reset();$("#product-id").value="";$("#offer-price").value="";
-    $("#product-type").value="international";$("#offer-enabled").checked=false;$("#stock-status").value="in_stock";
+    $("#product-type").value="international";$("#qikink-enabled").checked=false;$("#offer-enabled").checked=false;$("#stock-status").value="in_stock";
     $("#form-title").textContent="Add product";$("#save-message").textContent="";
   }
   function fillForm(p){
     $("#product-id").value=p.id;$("#name").value=p.name;$("#slug").value=p.slug;
-    $("#category").value=p.category_id||"";$("#product-type").value=p.product_type==="domestic"?"domestic":"international";
+    $("#category").value=p.category_id||"";$("#product-type").value=p.product_type==="domestic"?"domestic":"international";$("#qikink-enabled").checked=p.qikink_enabled===true;
     $("#image-url").value=p.image_url||"";
     $("#description").value=p.description||"";$("#selling-price").value=p.selling_price;
     $("#offer-price").value=p.offer_price??"";$("#offer-enabled").checked=p.offer_enabled===true;
@@ -77,7 +77,7 @@
     }
     const payload={
       name:$("#name").value.trim(),slug:slugify($("#slug").value),
-      category_id:$("#category").value||null,product_type:$("#product-type").value,
+      category_id:$("#category").value||null,product_type:$("#product-type").value,qikink_enabled:$("#qikink-enabled").checked,
       description:$("#description").value.trim()||null,
       image_url:$("#image-url").value.trim()||null,selling_price:sellingPrice,
       offer_price:offerPrice,offer_enabled:offerEnabled,stock_status:$("#stock-status").value,
