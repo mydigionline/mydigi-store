@@ -8,7 +8,7 @@
     say("#global-error","Supabase configuration is missing. Check config.js.",true); return;
   }
   const db = window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
-  let products=[], categories=[];
+  let products=[], categories=[], variants=[];
   const money = n => "₹"+Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
   const slugify = s => String(s||"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
   const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -22,17 +22,22 @@
   }
   function showLogin(){ $("#login-panel").hidden=false;$("#admin-panel").hidden=true;$("#logout").hidden=true; }
   async function loadAll(){
-    const [p,c,k]=await Promise.all([
+    const [p,c,k,v]=await Promise.all([
       db.from("products").select("id,name,slug,description,image_url,selling_price,offer_price,offer_enabled,stock_status,product_type,is_published,category_id,created_at").order("created_at",{ascending:false}),
       db.from("categories").select("id,name,slug,is_active").order("name"),
-      db.from("categories").select("id",{count:"exact",head:true})
+      db.from("categories").select("id",{count:"exact",head:true}),
+      db.from("product_variants").select("id,product_id,variant_name,image_url,qikink_sku,is_active").order("variant_name")
     ]);
-    if(p.error) throw p.error;if(c.error) throw c.error;
-    products=p.data||[]; categories=c.data||[];
+    if(p.error) throw p.error;if(c.error) throw c.error;if(v.error) throw v.error;
+    products=p.data||[]; categories=c.data||[]; variants=v.data||[];
     $("#product-count").textContent=products.length;
     $("#published-count").textContent=products.filter(x=>x.is_published).length;
     $("#category-count").textContent=k.count??categories.length;
-    renderCategories();renderProducts();
+    renderCategories();renderProducts();renderVariants();
+  }
+  function renderVariants(){
+    $("#variant-product").innerHTML='<option value="">Select product</option>'+products.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");
+    $("#variants-body").innerHTML=variants.length?variants.map(v=>{const p=products.find(x=>x.id===v.product_id);return `<tr><td>${esc(p?.name||"Unknown product")}</td><td>${esc(v.variant_name)}</td><td>${esc(v.qikink_sku||"Not mapped")}</td><td>${v.is_active?"Active":"Inactive"}</td></tr>`;}).join(""):'<tr><td colspan="4" class="empty">No variants yet.</td></tr>';
   }
   function renderCategories(){
     $("#category").innerHTML='<option value="">Uncategorised</option>'+categories.filter(c=>c.is_active).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
@@ -96,6 +101,15 @@
       const {error}=await db.from("products").delete().eq("id",del.dataset.delete);
       if(error)say("#global-error",error.message,true);else await loadAll();
     }
+  });
+  $("#variant-form").addEventListener("submit",async e=>{
+    e.preventDefault();say("#variant-message","Saving…");
+    const product_id=$("#variant-product").value,variant_name=$("#variant-name").value.trim();
+    if(!product_id||!variant_name){say("#variant-message","Choose a product and enter a variant name.",true);return;}
+    const payload={product_id,variant_name,image_url:$("#variant-image").value.trim()||null,qikink_sku:$("#variant-qikink-sku").value.trim()||null,is_active:$("#variant-active").checked};
+    const {error}=await db.from("product_variants").insert(payload);
+    if(error){say("#variant-message",error.message,true);return;}
+    $("#variant-form").reset();$("#variant-active").checked=true;say("#variant-message","Variant added.");await loadAll();
   });
   $("#category-name").addEventListener("input",()=>{$("#category-slug").value=slugify($("#category-name").value);});
   $("#category-form").addEventListener("submit",async e=>{
