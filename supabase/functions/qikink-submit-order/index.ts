@@ -107,7 +107,8 @@ Deno.serve(async (req) => {
 
   // Reserve before making the external call. Ambiguous failures are never auto-retried:
   // Qikink may have accepted the order even if our connection timed out.
-  const qikinkTotal = qikinkLines.reduce((sum: number, line: any) => sum + Number(line.unit_price) * Number(line.quantity), 0);\n  const qikinkOrderNumber = ("MD" + order.id.replace(/-/g, "").slice(-13)).slice(0, 15);
+  const qikinkTotal = qikinkLines.reduce((sum: number, line: any) => sum + Number(line.unit_price) * Number(line.quantity), 0);
+  const qikinkOrderNumber = ("MD" + order.id.replace(/-/g, "").slice(-13)).slice(0, 15);
   const { data: claimed, error: claimError } = await db.from("orders")
     .update({ qikink_status: "dispatching", qikink_order_number: qikinkOrderNumber })
     .eq("id", order.id).eq("qikink_status", "not_submitted")
@@ -122,8 +123,8 @@ Deno.serve(async (req) => {
       order_number: qikinkOrderNumber,
       qikink_shipping: "1",
       gateway: "Prepaid",
-      total_order_value: String(Number(order.total_amount).toFixed(2)),
-      line_items: lines.map((line: any) => ({
+      total_order_value: String(qikinkTotal.toFixed(2)),
+      line_items: qikinkLines.map((line: any) => ({
         search_from_my_products: 1,
         sku: line.product_variants.qikink_sku,
         quantity: String(line.quantity),
