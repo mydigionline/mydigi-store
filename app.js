@@ -14,7 +14,7 @@ function renderProducts(){
   const shown=products.filter(p=>(selectedCategory==="All"||p.category===selectedCategory)&&(`${p.name} ${p.category} ${p.description||""}`.toLowerCase().includes(q)));
   $("#product-grid").innerHTML=shown.length?shown.map(p=>{
     const variants=p.variants||[];
-    const variantControl=variants.length?`<label class="variant-label" for="variant-${safe(p.id)}">Choose colour</label><select class="variant-select" id="variant-${safe(p.id)}" data-variant-for="${safe(p.id)}" required><option value="">Select a colour</option>${variants.map(v=>`<option value="${safe(v.id)}">${safe(v.variant_name)}</option>`).join("")}</select>`:"";
+    const variantControl=variants.length?`<label class="variant-label" for="variant-${safe(p.id)}">Choose colour / size</label><select class="variant-select" id="variant-${safe(p.id)}" data-variant-for="${safe(p.id)}" required><option value="">Select a colour</option>${variants.map(v=>`<option value="${safe(v.id)}">${safe(v.variant_name)}</option>`).join("")}</select>`:"";
     const priceDisplay=activeOffer(p)?`<del>${money(p.selling_price)}</del> <strong>${money(p.offer_price)}</strong>`:money(p.selling_price);
     const out=p.stock_status==="out_of_stock";
     return `<article class="product-card" data-product-type="${safe(p.product_type||"international")}">
@@ -28,7 +28,7 @@ function renderProducts(){
 function renderCart(){
   $("#cart-count").textContent=cart.reduce((n,p)=>n+p.qty,0);
   $("#cart-total").textContent=money(cart.reduce((n,p)=>n+p.selling_price*p.qty,0));
-  $("#cart-items").innerHTML=cart.length?cart.map((p,i)=>`<div class="cart-row"><span>${safe(p.name)}${p.variant_name?`<br><small>Colour: ${safe(p.variant_name)}</small>`:""}<br><small>${p.qty} × ${money(p.selling_price)}</small></span><span>${money(p.selling_price*p.qty)}<br><button data-remove="${i}">Remove</button></span></div>`).join(""):'<p class="empty-cart">Your cart is empty.</p>';
+  $("#cart-items").innerHTML=cart.length?cart.map((p,i)=>`<div class="cart-row"><span>${safe(p.name)}${p.variant_name?`<br><small>Option: ${safe(p.variant_name)}</small>`:""}<br><small>${p.qty} × ${money(p.selling_price)}</small></span><span>${money(p.selling_price*p.qty)}<br><button data-remove="${i}">Remove</button></span></div>`).join(""):'<p class="empty-cart">Your cart is empty.</p>';
   $("#checkout").disabled=!cart.length;
   updatePaymentChoice();
 }
