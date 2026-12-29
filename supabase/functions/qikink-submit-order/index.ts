@@ -58,17 +58,20 @@ Deno.serve(async (req) => {
   if (!jwt) return json({ error: "Admin sign-in required." }, 401);
   const { data: userData, error: userError } = await db.auth.getUser(jwt);
   if (userError || !userData.user) return json({ error: "Invalid admin session." }, 401);
-  const { data: isAdmin, error: adminError } = await db.rpc("is_store_admin", {}, {
-    head: false,
-  } as any);
-  // The service-role client has no caller identity; check membership explicitly.
+  // The service-role client has no caller identity; check the signed-in user explicitly.
   const { data: membership, error: membershipError } = await db.from("admin_users")
     .select("user_id").eq("user_id", userData.user.id).maybeSingle();
-  if (adminError && !membership) console.warn("Admin RPC unavailable; membership check used.");
   if (membershipError || !membership) return json({ error: "This account is not a store admin." }, 403);
 
   let body: any;
   try { body = await req.json(); } catch { return json({ error: "Invalid JSON." }, 400); }
+  if (body?.action === "list_paid") {
+    const { data: paidOrders, error: listError } = await db.from("orders")
+      .select("id,order_number,created_at,total_amount,qikink_status,qikink_order_id,customer_name")
+      .eq("payment_status", "paid").order("created_at", { ascending: false }).limit(50);
+    if (listError) return json({ error: "Could not load paid orders." }, 500);
+    return json({ orders: paidOrders || [], environment: sandbox ? "sandbox" : "live" });
+  }
   const orderId = body?.order_id;
   if (typeof orderId !== "string") return json({ error: "Order ID is required." }, 400);
 
