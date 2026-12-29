@@ -91,7 +91,9 @@ Deno.serve(async (req) => {
     .select("id,product_name,quantity,unit_price,product_variant_id,product_variants(qikink_sku,variant_name),products(qikink_enabled)")
     .eq("order_id", order.id);
   if (linesError || !lines?.length) return json({ error: "Order items could not be loaded." }, 500);
-  const unmapped = lines.filter((line: any) => !line.product_variants?.qikink_sku);
+  const qikinkLines = lines.filter((line: any) => line.products?.qikink_enabled === true);
+  if (!qikinkLines.length) return json({ error: "This order has no products marked for Qikink fulfilment." }, 409);
+  const unmapped = qikinkLines.filter((line: any) => !line.product_variants?.qikink_sku);
   if (unmapped.length) {
     return json({ error: "Map a Qikink SKU for every Qikink product variant before dispatch.", unmapped: unmapped.map((x: any) => x.product_name) }, 409);
   }
