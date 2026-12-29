@@ -69,7 +69,7 @@ Deno.serve(async (req) => {
   const ids = [...new Set(normalised.map((x) => x.product_id))];
   const { data: products, error: productError } = await db
     .from("products")
-    .select("id,name,selling_price,offer_price,offer_enabled,is_published,stock_status")
+    .select("id,name,selling_price,offer_price,offer_enabled,is_published,stock_status,qikink_enabled")
     .in("id", ids);
   if (productError) {
     console.error("Product lookup failed", productError.message);
@@ -103,6 +103,17 @@ Deno.serve(async (req) => {
       const v = variantMap.get(item.product_variant_id);
       if (!v || !v.is_active || v.product_id !== p.id) {
         return json({ error: `The selected option for ${p.name} is no longer available.` }, 409);
+      }
+    }
+    if (p.qikink_enabled === true) {
+      if (!item.product_variant_id) {
+        return json({ error: `Choose a Qikink colour/size option for ${p.name}.` }, 409);
+      }
+      const { data: mappedVariant, error: skuError } = await db
+        .from("product_variants").select("qikink_sku")
+        .eq("id", item.product_variant_id).maybeSingle();
+      if (skuError || !mappedVariant?.qikink_sku) {
+        return json({ error: `The selected Qikink option for ${p.name} is not mapped to a supplier SKU yet.` }, 409);
       }
     }
     const regular = Number(p.selling_price);
