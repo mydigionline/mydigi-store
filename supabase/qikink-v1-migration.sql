@@ -5,6 +5,9 @@ begin;
 alter table public.product_variants
   add column if not exists qikink_sku text;
 
+alter table public.products
+  add column if not exists qikink_enabled boolean not null default false;
+
 alter table public.orders
   add column if not exists qikink_order_number text,
   add column if not exists qikink_order_id text,
