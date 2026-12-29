@@ -1,5 +1,6 @@
 -- MYDIGI Store: Qikink apparel product drafts.
 -- Safe to run after the Admin V1 and Qikink migrations are applied.
+-- Qikink My Products references: Bomber 65264070; Hoodie 65263984.
 -- Products remain unpublished and Qikink dispatch remains disabled until the
 -- live Qikink request format has been verified and the owner approves launch.
 
@@ -35,9 +36,6 @@ product_rows as (
     qikink_enabled = false,
     is_published = false
   returning id, slug
-),
-hoodie_product as (
-  select id from product_rows where slug = 'womens-aop-bomber-jacket'
 ),
 hoodie_upsert as (
   insert into public.products (
