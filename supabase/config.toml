@@ -6,3 +6,6 @@ verify_jwt = false
 
 [functions.cashfree-webhook]
 verify_jwt = false
+
+[functions.qikink-submit-order]
+verify_jwt = true
