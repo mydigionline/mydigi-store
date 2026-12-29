@@ -74,11 +74,11 @@ on conflict (product_id, variant_name) do update set
 insert into public.supplier_products (supplier_id, product_id, supplier_sku, supplier_cost)
 select s.id, p.id, v.supplier_sku, v.supplier_cost
 from public.suppliers s
-join public.products p on p.slug = v.slug
-join (values
+cross join (values
   ('womens-aop-bomber-jacket', '65264070', 749.70::numeric),
   ('trilayer-comfort-acid-wash-hoodie', '65263984', 821.60::numeric)
-) as v(slug, supplier_sku, supplier_cost) on true
+) as v(slug, supplier_sku, supplier_cost)
+join public.products p on p.slug = v.slug
 where lower(s.name) = 'qikink'
 on conflict (supplier_id, product_id) do update set
   supplier_sku = excluded.supplier_sku,
