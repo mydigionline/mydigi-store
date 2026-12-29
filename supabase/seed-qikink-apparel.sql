@@ -3,6 +3,20 @@
 -- Does not publish products, alter existing gallery photos, dispatch orders, or contact Qikink.
 begin;
 
+-- Never silently overwrite an existing live catalogue entry. If either agreed slug
+-- is already published, stop the whole transaction for manual review instead.
+do $
+begin
+  if exists (
+    select 1 from public.products
+    where slug in ('womens-aop-bomber-jacket', 'trilayer-comfort-acid-wash-hoodie')
+      and is_published = true
+  ) then
+    raise exception 'Qikink seed stopped: one or more target product slugs are already published. Review existing products before retrying.';
+  end if;
+end;
+$;
+
 -- Ensure the variant/Qikink mapping fields used by the existing storefront/admin are present.
 create table if not exists public.product_variants (
   id uuid primary key default gen_random_uuid(),
