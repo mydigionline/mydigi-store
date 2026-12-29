@@ -88,12 +88,12 @@ Deno.serve(async (req) => {
   }
 
   const { data: lines, error: linesError } = await db.from("order_items")
-    .select("id,product_name,quantity,unit_price,product_variant_id,product_variants(qikink_sku,variant_name)")
+    .select("id,product_name,quantity,unit_price,product_variant_id,product_variants(qikink_sku,variant_name),products(qikink_enabled)")
     .eq("order_id", order.id);
   if (linesError || !lines?.length) return json({ error: "Order items could not be loaded." }, 500);
   const unmapped = lines.filter((line: any) => !line.product_variants?.qikink_sku);
   if (unmapped.length) {
-    return json({ error: "Map a Qikink SKU for every ordered variant before dispatch.", unmapped: unmapped.map((x: any) => x.product_name) }, 409);
+    return json({ error: "Map a Qikink SKU for every Qikink product variant before dispatch.", unmapped: unmapped.map((x: any) => x.product_name) }, 409);
   }
 
   const address = order.shipping_address || {};
@@ -105,7 +105,7 @@ Deno.serve(async (req) => {
 
   // Reserve before making the external call. Ambiguous failures are never auto-retried:
   // Qikink may have accepted the order even if our connection timed out.
-  const qikinkOrderNumber = ("MD" + order.id.replace(/-/g, "").slice(-13)).slice(0, 15);
+  const qikinkTotal = qikinkLines.reduce((sum: number, line: any) => sum + Number(line.unit_price) * Number(line.quantity), 0);\n  const qikinkOrderNumber = ("MD" + order.id.replace(/-/g, "").slice(-13)).slice(0, 15);
   const { data: claimed, error: claimError } = await db.from("orders")
     .update({ qikink_status: "dispatching", qikink_order_number: qikinkOrderNumber })
     .eq("id", order.id).eq("qikink_status", "not_submitted")
