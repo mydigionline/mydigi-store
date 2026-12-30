@@ -140,8 +140,31 @@
         button.disabled = false;
       }
     } catch (error) {
-      message.textContent = "Test submission failed: " + (error?.message || "Unknown error");
-      button.disabled = false;
+      let detail = error?.message || "Unknown error";
+      let responseBody = "";
+      try {
+        const response = error?.context;
+        if (response && typeof response.clone === "function") {
+          responseBody = await response.clone().text();
+          if (responseBody) {
+            try {
+              const parsed = JSON.parse(responseBody);
+              detail += "\\n" + JSON.stringify(parsed, null, 2);
+              results.textContent = JSON.stringify(parsed, null, 2);
+            } catch {
+              detail += "\\n" + responseBody;
+              results.textContent = responseBody;
+            }
+            results.hidden = false;
+          }
+        }
+      } catch (readError) {
+        detail += "\\nCould not read server response: " + (readError?.message || "unknown");
+      }
+      message.textContent = "Test submission failed. Do not retry until Qikink Sandbox orders are checked.\\n" + detail;
+      // A failed response may follow partial acceptance by Qikink; keep the button disabled to prevent duplicate orders.
+      button.disabled = true;
+      button.textContent = "Check Sandbox results before retrying";
     }
   });
 
