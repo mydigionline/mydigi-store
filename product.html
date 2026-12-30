@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f0e7">
+  <title>Product | MYDIGI Store</title>
+  <meta name="description" content="Explore product details at MYDIGI Store, an online shopping destination in India.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://mydigi-store.mydigibbsr.workers.dev/product.html">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .detail-wrap{max-width:1120px;margin:0 auto;padding:48px 7vw 90px}.detail-crumb{font-size:13px;color:#77736b;margin-bottom:26px}.detail-crumb a{text-decoration:underline}.detail-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr);gap:48px;align-items:start}.detail-photo{width:100%;aspect-ratio:1/1;object-fit:contain;background:#fffefa;border:1px solid #e8e1d6;border-radius:6px}.detail-copy{padding:12px 0}.detail-category{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#c96a35;font-weight:700}.detail-copy h1{font-size:clamp(32px,4vw,48px);line-height:1.12;margin:12px 0}.detail-price{font-size:24px;font-weight:700;margin:18px 0}.detail-description{line-height:1.8;color:#625e56;white-space:pre-line}.detail-stock{display:inline-block;margin:12px 0;padding:9px 13px;background:#f1eee7;border-radius:3px;font-size:13px;font-weight:600}.detail-variants{margin:20px 0;padding:16px;background:#fffefa;border:1px solid #e8e1d6;border-radius:4px}.detail-variants h2{font:600 16px 'DM Sans',sans-serif;margin:0 0 10px}.detail-variants ul{margin:0;padding-left:20px;line-height:1.8;color:#625e56}.detail-back{margin-top:24px}.detail-error{padding:50px 0;line-height:1.8}.detail-gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.detail-gallery img{width:100%;aspect-ratio:1;object-fit:cover;border:1px solid #e8e1d6;border-radius:3px;cursor:pointer}.detail-gallery img[aria-current=true]{outline:2px solid #c96a35}@media(max-width:720px){.detail-layout{grid-template-columns:1fr;gap:24px}.detail-wrap{padding:28px 5vw 60px}}
+  </style>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="./"><span class="brand-mark">M</span><span>MYDIGI <b>STORE</b></span></a>
+  <nav><a href="./#categories">Categories</a><a href="./#products">Shop</a><a href="./#about">About</a></nav>
+  <a class="cart-button" href="./#products">Continue shopping</a>
+</header>
+<main class="detail-wrap">
+  <div class="detail-crumb"><a href="./">Home</a> / <a href="./#products">Products</a> / <span id="crumb-name">Product details</span></div>
+  <div id="product-detail"><p class="detail-error">Loading product details…</p></div>
+</main>
+<footer class="site-footer"><div class="footer-bottom"><span>© <span id="year"></span> MYDIGI Store. All rights reserved.</span><a href="./#contact">Contact & support</a></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="product-page.js"></script>
+</body>
+</html>
