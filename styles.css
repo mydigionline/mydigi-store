@@ -31,3 +31,26 @@
     height: 210px;
   }
 }
+
+
+/* Professional MYDIGI contact footer */
+.site-footer{background:#24231f;color:#f7f4ed;padding:52px 8vw 0}
+.footer-main{display:grid;grid-template-columns:1.15fr .9fr 1.15fr;gap:48px;padding-bottom:38px}
+.site-footer .brand{color:#fffefa}
+.footer-tagline{margin:22px 0 8px;color:#fff;font:600 17px "Playfair Display",serif}
+.footer-about{max-width:280px;margin:0;color:#bcb7ad;font-size:12px;line-height:1.8}
+.footer-socials{display:flex;gap:10px;margin-top:22px}
+.footer-socials a{width:38px;height:38px;display:grid;place-items:center;border:1px solid #5b574f;border-radius:50%;color:#f7f4ed;transition:background .2s,border-color .2s,transform .2s}
+.footer-socials a:hover{background:var(--orange);border-color:var(--orange);transform:translateY(-2px)}
+.footer-socials svg{width:18px;height:18px}
+.site-footer h2{font:600 18px "Playfair Display",serif;margin:5px 0 20px;color:#fff}
+.footer-contact-link{display:flex;align-items:center;gap:12px;color:#e6e1d8;font-size:13px;margin:0 0 16px;line-height:1.5}
+.footer-contact-link:hover,.footer-map-link:hover{color:#e69a6c}
+.footer-contact-icon{width:30px;height:30px;display:grid;place-items:center;border:1px solid #5b574f;border-radius:50%;font-size:15px;color:#e69a6c;flex:none}
+.footer-contact-link small{display:block;color:#aaa49a;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.footer-address-column p{font-size:12px;line-height:1.8;color:#c8c2b8;margin:0 0 15px}
+.footer-address-column strong{color:#fff;font-size:12px}
+.footer-map-link{font-size:11px;color:#e69a6c}
+.footer-bottom{border-top:1px solid #4b4841;min-height:58px;display:flex;justify-content:space-between;align-items:center;gap:14px;color:#aaa49a;font-size:10px}
+@media(max-width:760px){.site-footer{padding:40px 6vw 0}.footer-main{grid-template-columns:1fr 1fr;gap:32px 22px}.footer-brand-column{grid-column:1/-1}.footer-bottom{align-items:flex-start;justify-content:center;flex-direction:column;padding:15px 0;gap:7px}}
+@media(max-width:460px){.footer-main{grid-template-columns:1fr;gap:27px}.footer-brand-column{grid-column:auto}.footer-contact-column,.footer-address-column{max-width:340px}}
