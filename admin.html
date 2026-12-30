@@ -65,6 +65,13 @@
         <div id="category-items" class="category-items"></div>
       </section>
 
+      <section class="panel" id="qikink-sandbox-audit">
+        <p class="eyebrow">QIKINK SANDBOX CHECK</p><h2>Check existing test orders</h2>
+        <p>Read-only check of existing Sandbox orders. This does not create, edit, or cancel any order.</p>
+        <button id="qikink-audit-orders" type="button" class="secondary">Check existing Sandbox orders</button>
+        <p id="qikink-audit-message" class="message" aria-live="polite"></p>
+        <pre id="qikink-audit-results" class="qikink-test-results" hidden></pre>
+      </section>
       <section class="panel" id="qikink-sandbox-panel">
         <p class="eyebrow">QIKINK API TEST</p><h2>Three required Sandbox test orders</h2>
         <p>This creates only Qikink Sandbox orders using the three SKUs supplied by Qikink. It does not create live orders or change customer checkout.</p>
