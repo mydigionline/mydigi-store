@@ -21,3 +21,13 @@ This is not yet a complete ecommerce checkout. Cart is browser-memory only. No o
 
 ## Next stage
 Build an authenticated Admin area and secure server-side order/payment/supplier workflows. Never put service-role keys, payment secrets or supplier credentials in browser files.
+
+## CJdropshipping Admin Catalogue
+
+The Admin dashboard includes a read-only CJ catalogue search panel. It supports catalogue search, product details, and inventory lookup. It does not import, publish, change pricing, or update MYDIGI stock.
+
+The browser calls the `cj-admin-gateway` Edge Function with the signed-in Supabase session. The gateway verifies the user and checks that the account is active in `admin_users` before forwarding the request to the existing CJ functions. The CJ function secret remains server-side and must never be added to `config.js` or browser code.
+
+Before enabling this panel in production, deploy `supabase/functions/cj-admin-gateway/index.ts` as an Edge Function with JWT verification enabled. It uses the existing `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `CJ_FUNCTION_SECRET` server environment variables. Keep the existing CJ functions unchanged.
+
+The existing CJ shipping-quote function currently contains a fixed test product/variant and destination. It is not exposed through this Admin panel as a general shipping calculator.
