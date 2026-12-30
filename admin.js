@@ -144,6 +144,7 @@
       button.disabled = false;
     }
   });
-\n  db.auth.getSession().then(({data,error})=>{if(error)throw error;return requireAdmin(data.session);}).catch(err=>say("#global-error",err.message||"Could not initialise admin.",true));
+
+  db.auth.getSession().then(({data,error})=>{if(error)throw error;return requireAdmin(data.session);}).catch(err=>say("#global-error",err.message||"Could not initialise admin.",true));
   db.auth.onAuthStateChange((_event,session)=>{if(!session)showLogin();});
 })();
