@@ -14,7 +14,7 @@
   const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   async function requireAdmin(session){
     if(!session){showLogin();return;}
-    const {data,error}=await db.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();
+    const {data,error}=await db.from("admin_users").select("user_id").eq("user_id",session.user.id).eq("is_active",true).maybeSingle();
     if(error) throw error;
     if(!data) { await db.auth.signOut(); showLogin(); say("#login-message","This account is not authorised as a MYDIGI Store admin.",true); return; }
     $("#login-panel").hidden=true;$("#admin-panel").hidden=false;$("#logout").hidden=false;$("#admin-email").textContent=session.user.email||"Signed in";
