@@ -114,6 +114,36 @@
     try{await requireAdmin(data.session);}catch(err){say("#login-message",err.message||"Admin access check failed.",true);}
   });
   $("#logout").addEventListener("click",async()=>{await db.auth.signOut();showLogin();});
-  db.auth.getSession().then(({data,error})=>{if(error)throw error;return requireAdmin(data.session);}).catch(err=>say("#global-error",err.message||"Could not initialise admin.",true));
+
+  $("#qikink-test-orders").addEventListener("click", async () => {
+    if (!confirm("Place the three requested Qikink SANDBOX test orders? These are not live orders, but Qikink will create test records.")) return;
+    const button = $("#qikink-test-orders");
+    const message = $("#qikink-test-message");
+    const results = $("#qikink-test-results");
+    button.disabled = true;
+    message.textContent = "Submitting the three Sandbox tests…";
+    results.hidden = true;
+    results.textContent = "";
+    try {
+      const { data, error } = await db.functions.invoke("qikink-sandbox-test-orders", {
+        body: { confirm: true }
+      });
+      if (error) throw error;
+      results.textContent = JSON.stringify(data, null, 2);
+      results.hidden = false;
+      if (data?.all_success) {
+        message.textContent = "All three Sandbox test orders were accepted. Copy the request and response payloads for Qikink.";
+        button.textContent = "3 Sandbox tests submitted";
+      } else {
+        const count = Number(data?.successful_orders || 0);
+        message.textContent = count + " of 3 test orders succeeded. Do not retry; share these results for diagnosis.";
+        button.disabled = false;
+      }
+    } catch (error) {
+      message.textContent = "Test submission failed: " + (error?.message || "Unknown error");
+      button.disabled = false;
+    }
+  });
+\n  db.auth.getSession().then(({data,error})=>{if(error)throw error;return requireAdmin(data.session);}).catch(err=>say("#global-error",err.message||"Could not initialise admin.",true));
   db.auth.onAuthStateChange((_event,session)=>{if(!session)showLogin();});
 })();
