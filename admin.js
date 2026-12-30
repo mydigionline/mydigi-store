@@ -115,6 +115,70 @@
   });
   $("#logout").addEventListener("click",async()=>{await db.auth.signOut();showLogin();});
 
+
+  const cjForm = $("#cj-search-form");
+  const cjStatus = $("#cj-status");
+  const cjResults = $("#cj-results");
+  const cjDetailResults = $("#cj-detail-results");
+  const showCjResponse = (data) => {
+    cjDetailResults.textContent = JSON.stringify(data, null, 2);
+    cjDetailResults.hidden = false;
+  };
+  cjForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const keyword = $("#cj-keyword").value.trim();
+    if (!keyword) return;
+    cjStatus.textContent = "Searching CJ catalogue…";
+    cjResults.innerHTML = '<tr><td colspan="5" class="empty">Searching…</td></tr>';
+    cjDetailResults.hidden = true;
+    try {
+      const { data, error } = await db.functions.invoke("cj-admin-gateway", {
+        body: { action: "search", keyword }
+      });
+      if (error) throw error;
+      if (!data?.success) throw new Error(data?.message || "CJ catalogue search failed");
+      const items = data.products || [];
+      cjResults.innerHTML = items.length ? items.map(item => `<tr>
+        <td><strong>${esc(item.name || "Unnamed CJ product")}</strong><small>${esc(item.cj_product_id || "")}</small></td>
+        <td>${esc(item.sku || "—")}</td>
+        <td>${esc(item.price_usd ?? "—")}</td>
+        <td>${esc(item.verified_inventory ?? item.inventory ?? "Not supplied")}</td>
+        <td><div class="row-actions"><button type="button" data-cj-details="${esc(item.cj_product_id || "")}">Details</button><button type="button" data-cj-inventory="${esc(item.cj_product_id || "")}">Inventory</button></div></td>
+      </tr>`).join("") : '<tr><td colspan="5" class="empty">No matching CJ products returned.</td></tr>';
+      cjStatus.textContent = `CJ search complete. ${items.length} products returned. Nothing was imported or published.`;
+      showCjResponse({ total_records: data.total_records, returned: data.returned, message: data.message });
+    } catch (error) {
+      cjStatus.textContent = error?.message || "CJ search failed.";
+      cjResults.innerHTML = '<tr><td colspan="5" class="empty">Search failed. No products were changed.</td></tr>';
+    }
+  });
+  cjResults.addEventListener("click", async (event) => {
+    const detailsButton = event.target.closest("[data-cj-details]");
+    const inventoryButton = event.target.closest("[data-cj-inventory]");
+    const button = detailsButton || inventoryButton;
+    if (!button) return;
+    const action = detailsButton ? "details" : "inventory";
+    const productId = button.dataset.cjDetails || button.dataset.cjInventory;
+    if (!productId) return;
+    cjStatus.textContent = action === "details" ? "Loading CJ product details…" : "Checking CJ inventory…";
+    button.disabled = true;
+    try {
+      const { data, error } = await db.functions.invoke("cj-admin-gateway", {
+        body: { action, productId }
+      });
+      if (error) throw error;
+      if (!data?.success) throw new Error(data?.message || "CJ request failed");
+      showCjResponse(data);
+      cjStatus.textContent = action === "details"
+        ? "CJ product details retrieved. No MYDIGI product was changed."
+        : "CJ inventory retrieved. No MYDIGI stock value was changed.";
+    } catch (error) {
+      cjStatus.textContent = error?.message || "CJ request failed.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+
   $("#qikink-audit-orders").addEventListener("click", async () => {
     const button = $("#qikink-audit-orders");
     const message = $("#qikink-audit-message");
