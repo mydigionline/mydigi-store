@@ -99,6 +99,13 @@ function closeCart(){drawer.classList.remove("open");drawer.setAttribute("aria-h
 function allDomestic(){return cart.length>0&&cart.every(p=>p.product_type==="domestic");}
 function updatePaymentChoice(){
   const codAllowed=allDomestic();
+  const internationalRequired=cart.some(p=>p.product_type!=="domestic");
+  const internationalBox=$("#international-consent"),internationalCheckbox=$("#international-policy-consent");
+  if(internationalBox&&internationalCheckbox){
+    internationalBox.hidden=!internationalRequired;
+    internationalCheckbox.required=internationalRequired;
+    if(!internationalRequired)internationalCheckbox.checked=false;
+  }
   const codOption=$("#cod-option"),guidance=$("#cod-guidance");
   if(!codOption||!guidance)return;
   codOption.hidden=!codAllowed;
@@ -135,6 +142,11 @@ $("#checkout-form").addEventListener("submit",async e=>{
   e.preventDefault();if(!cart.length||!db)return;
   const form=e.currentTarget,cfg=window.MYDIGI_STORE_CONFIG,customer=Object.fromEntries(new FormData(form).entries());
   const method=form.elements.payment_method.value;
+  if(cart.some(p=>p.product_type!=="domestic")&&!$("#international-policy-consent").checked){
+    $("#checkout-message").textContent="Please read and accept the International Products & Import Charges Policy before proceeding to payment.";
+    $("#international-policy-consent").focus();
+    return;
+  }
   if(method==="cod"){
     if(!allDomestic()){ $("#checkout-message").textContent="COD is not available for international or mixed carts. Please use prepaid payment.";return; }
     if(!$("#cod-consent").checked){$("#checkout-message").textContent="Please consent to sharing your details for the COD eligibility check.";return;}
