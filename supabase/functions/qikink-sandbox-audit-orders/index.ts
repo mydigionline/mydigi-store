@@ -103,7 +103,6 @@ Deno.serve(async (req) => {
       pagesRead++;
       if (orders.length === 0) break;
       scanned.push(...orders);
-      if (orders.length < 10) break;
     }
 
     const matches = scanned.filter((order) => {
@@ -114,6 +113,7 @@ Deno.serve(async (req) => {
 
     return reply({
       success: pageErrors.length === 0,
+      truncated: pagesRead === MAX_PAGES,
       mode: "SANDBOX_READ_ONLY",
       pages_read: pagesRead,
       orders_scanned: scanned.length,
