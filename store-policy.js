@@ -29,9 +29,18 @@
 
     if (card.dataset.productType !== "international") return;
 
+    const policyIndicator = document.createElement("p");
+    policyIndicator.className = "international-policy-indicator";
+    policyIndicator.append("International product · ");
+    const policyLink = document.createElement("a");
+    policyLink.href = "international-shipping-policy.html";
+    policyLink.textContent = "Check international shipping & import policy";
+    policyIndicator.appendChild(policyLink);
+    info.appendChild(policyIndicator);
+
     const delivery = makeDetails("store-disclosure", "International delivery information");
     const deliveryText = document.createElement("p");
-    deliveryText.textContent = "Estimated delivery: 10–20 working days across India. This imported product is dispatched directly from our international partner warehouse. Tracking details are generally shared on WhatsApp within 3–5 days after the order is processed. Tracking updates and delivery timelines may vary depending on international logistics and the local courier.";
+    deliveryText.textContent = "Estimated delivery: 10–20 working days after order processing. This imported product is dispatched directly from our international partner warehouse. Tracking details are generally shared on WhatsApp within 3–5 working days after processing. These are estimates, not guaranteed dates; customs inspection, clearance, international logistics and local courier operations may cause delays. Import duties, GST, customs clearance and courier handling charges may be payable separately by the recipient. Read the International Products & Import Charges Policy for details.";
     delivery.appendChild(deliveryText);
 
     const returns = makeDetails("store-disclosure", "Return / refund policy");
