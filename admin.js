@@ -115,6 +115,41 @@
   });
   $("#logout").addEventListener("click",async()=>{await db.auth.signOut();showLogin();});
 
+  $("#qikink-audit-orders").addEventListener("click", async () => {
+    const button = $("#qikink-audit-orders");
+    const message = $("#qikink-audit-message");
+    const results = $("#qikink-audit-results");
+    button.disabled = true;
+    message.textContent = "Reading existing Qikink Sandbox orders…";
+    results.hidden = true;
+    results.textContent = "";
+    try {
+      const { data, error } = await db.functions.invoke("qikink-sandbox-audit-orders", { body: {} });
+      if (error) throw error;
+      results.textContent = JSON.stringify(data, null, 2);
+      results.hidden = false;
+      message.textContent = data?.success
+        ? "Read-only audit complete. Review matching orders below. No orders were created."
+        : "Audit could not be completed. No orders were created. See details below.";
+    } catch (error) {
+      let detail = error?.message || "Unknown audit error";
+      try {
+        const response = error?.context;
+        if (response && typeof response.clone === "function") {
+          const body = await response.clone().text();
+          if (body) {
+            try { results.textContent = JSON.stringify(JSON.parse(body), null, 2); }
+            catch { results.textContent = body; }
+            results.hidden = false;
+          }
+        }
+      } catch {}
+      message.textContent = "Read-only audit failed; no orders were created. " + detail;
+    } finally {
+      button.disabled = false;
+    }
+  });
+
   $("#qikink-test-orders").addEventListener("click", async () => {
     if (!confirm("Place the three requested Qikink SANDBOX test orders? These are not live orders, but Qikink will create test records.")) return;
     const button = $("#qikink-test-orders");
