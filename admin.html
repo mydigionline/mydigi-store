@@ -65,6 +65,17 @@
         <div id="category-items" class="category-items"></div>
       </section>
 
+      <section class="panel" id="cj-admin-panel">
+        <p class="eyebrow">CJDROPSHIPPING</p><h2>CJ catalogue connection</h2>
+        <p>Search the CJ catalogue and inspect product details or inventory. This is read-only: it does not import, publish, price or change any MYDIGI product.</p>
+        <form id="cj-search-form" class="category-form">
+          <input id="cj-keyword" placeholder="Search CJ products by keyword" maxlength="100" required>
+          <button class="primary" type="submit">Search CJ catalogue</button>
+        </form>
+        <p id="cj-status" class="message" aria-live="polite"></p>
+        <div class="table-wrap"><table><thead><tr><th>CJ product</th><th>SKU</th><th>Price (USD)</th><th>Inventory</th><th>Action</th></tr></thead><tbody id="cj-results"><tr><td colspan="5" class="empty">Search CJ to view matching products.</td></tr></tbody></table></div>
+        <h3>CJ product response</h3><pre id="cj-detail-results" class="qikink-test-results" hidden></pre>
+      </section>
       <section class="panel" id="qikink-sandbox-audit">
         <p class="eyebrow">QIKINK SANDBOX CHECK</p><h2>Check existing test orders</h2>
         <p>Read-only check of existing Sandbox orders. This does not create, edit, or cancel any order.</p>
