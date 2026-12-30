@@ -81,6 +81,7 @@ Deno.serve(async (req) => {
     const scanned: any[] = [];
     const pageErrors: any[] = [];
     let pagesRead = 0;
+    let reachedEnd = false;
     for (let pageNo = 1; pageNo <= MAX_PAGES; pageNo++) {
       const url = new URL("https://sandbox.qikink.com/api/order");
       url.searchParams.set("page_no", String(pageNo));
@@ -101,7 +102,7 @@ Deno.serve(async (req) => {
         break;
       }
       pagesRead++;
-      if (orders.length === 0) break;
+      if (orders.length === 0) { reachedEnd = true; break; }
       scanned.push(...orders);
     }
 
@@ -112,8 +113,8 @@ Deno.serve(async (req) => {
     });
 
     return reply({
-      success: pageErrors.length === 0,
-      truncated: pagesRead === MAX_PAGES,
+      success: pageErrors.length === 0 && reachedEnd,
+      truncated: !reachedEnd && pageErrors.length === 0,
       mode: "SANDBOX_READ_ONLY",
       pages_read: pagesRead,
       orders_scanned: scanned.length,
