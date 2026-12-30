@@ -36,8 +36,8 @@ function renderProducts(){
     const priceDisplay=activeOffer(p)?`<del>${money(p.selling_price)}</del> <strong>${money(p.offer_price)}</strong>`:money(p.selling_price);
     const out=p.stock_status==="out_of_stock";
     return `<article class="product-card" data-product-type="${safe(p.product_type||"international")}">
-      ${`<a href="product.html?slug=${encodeURIComponent(p.slug||p.id)}" aria-label="View ${safe(p.name)}">${p.image_url?`<img class="product-image" data-product-image="${safe(p.id)}" src="${safe(p.image_url)}" alt="${safe(p.name)}" loading="lazy">`:`<div class="product-art" data-product-image="${safe(p.id)}">${safe((p.name||"MYD").slice(0,5).toUpperCase())}</div>`}</a>`}
-      <div class="product-info"><span class="product-category">${safe(p.category||"General")}</span><h3><a href="product.html?slug=${encodeURIComponent(p.slug||p.id)}">${safe(p.name)}</a></h3>
+      ${`<a href="${encodeURIComponent(p.slug||p.id)}.html" aria-label="View ${safe(p.name)}">${p.image_url?`<img class="product-image" data-product-image="${safe(p.id)}" src="${safe(p.image_url)}" alt="${safe(p.name)}" loading="lazy">`:`<div class="product-art" data-product-image="${safe(p.id)}">${safe((p.name||"MYD").slice(0,5).toUpperCase())}</div>`}</a>`}
+      <div class="product-info"><span class="product-category">${safe(p.category||"General")}</span><h3><a href="${encodeURIComponent(p.slug||p.id)}.html">${safe(p.name)}</a></h3>
       ${p.description?`<p class="product-description">${safe(p.description)}</p>`:""}
       ${variantControl}<div class="product-bottom"><span class="price">${priceDisplay}</span>
       ${out?'<span class="stock-out">Out of Stock</span>':`<button class="add-button" data-add="${safe(p.id)}">Add to cart</button>`}</div></div></article>`;
