@@ -1,0 +1,8 @@
+# Keep repository and server-side project files out of public static assets.
+supabase/
+*.sql
+*.txt
+README.md
+Bu*
+app-old-backup.js
+config.example.js
