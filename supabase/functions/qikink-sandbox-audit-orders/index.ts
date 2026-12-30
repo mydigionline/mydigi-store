@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
       return reply({ error: "Blocked: QIKINK_ENV must be sandbox. Live API access is not used." }, 403);
     }
 
-    const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+    const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
     if (!jwt) return reply({ error: "Admin sign-in required." }, 401);
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -108,7 +108,7 @@ Deno.serve(async (req) => {
     const matches = scanned.filter((order) => {
       const serialized = JSON.stringify(order);
       return TEST_SKUS.some((sku) => serialized.includes(sku)) ||
-        /"order_number"\\s*:\\s*"MD[A-Z0-9]{5}0[1-3]"/i.test(serialized);
+        /"order_number"\s*:\s*"MD[A-Z0-9]{5}0[1-3]"/i.test(serialized);
     });
 
     return reply({
