@@ -2,7 +2,7 @@
 // only for products explicitly classified as International Product in the catalogue.
 (() => {
   "use strict";
-  const WHATSAPP_URL = "https://wa.me/917894531187";
+  const WHATSAPP_URL = "https://wa.me/917894531197";
   const grid = document.getElementById("product-grid");
   if (!grid) return;
 
@@ -50,7 +50,7 @@
     link.href = WHATSAPP_URL;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
-    link.textContent = "+91 78945 31187 on WhatsApp";
+    link.textContent = "+91 78945 31197 on WhatsApp";
     contact.appendChild(link);
     returns.append(intro, evidence, resolution, exclusions, contact);
 
