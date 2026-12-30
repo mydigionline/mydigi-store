@@ -3,7 +3,7 @@
   const cfg=window.MYDIGI_STORE_CONFIG;
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const price=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
-  const meta=(name,content)=>{let el=document.querySelector('meta[name="'+name+'"]');if(!el){el=document.createElement("meta");el.name=name;document.head.appendChild(el);}el.content=content;};
+  const meta=(name,content)=>{const attr=name.startsWith("og:")?"property":"name";let el=document.querySelector('meta['+attr+'="'+name+'"]');if(!el){el=document.createElement("meta");el.setAttribute(attr,name);document.head.appendChild(el);}el.content=content;};
   const slug=new URLSearchParams(location.search).get("slug");
   document.getElementById("year").textContent=new Date().getFullYear();
   if(!slug){root.innerHTML='<div class="detail-error"><h1>Product not found</h1><p>Choose a product from the MYDIGI Store catalogue.</p><a class="primary-button" href="./#products">Browse products</a></div>';return;}
