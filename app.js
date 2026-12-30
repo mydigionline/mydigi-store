@@ -127,7 +127,7 @@ $("#checkout-form").addEventListener("submit",async e=>{
       `Products: ${lines}`,`Estimated cart total: ${money(cart.reduce((n,p)=>n+p.selling_price*p.qty,0))}`,
       "Please confirm PIN serviceability, stock availability and whether COD can be approved. I understand this is only an enquiry, not a confirmed order."
     ].join("\n");
-    const waUrl="https://wa.me/917894531187?text="+encodeURIComponent(msg);
+    const waUrl="https://wa.me/917894531197?text="+encodeURIComponent(msg);
     $("#checkout-message").textContent="Opening WhatsApp to send your COD eligibility enquiry. Your order is not confirmed until the helpline approves it.";
     window.open(waUrl,"_blank","noopener,noreferrer");
     return;
