@@ -60,6 +60,19 @@
         <div class="table-wrap"><table><thead><tr><th>Product</th><th>Type</th><th>Regular price</th><th>Offer price</th><th>Stock</th><th>Status</th><th>Action</th></tr></thead><tbody id="products-body"><tr><td colspan="7">Loading…</td></tr></tbody></table></div>
       </section>
       <section class="panel">
+        <p class="eyebrow">PRODUCT VARIANTS</p><h2>Manage sizes and colours</h2>
+        <p class="message">Add each sellable option separately. Use the exact Qikink Store SKU only after verifying it in Qikink.</p>
+        <form id="variant-form" class="product-form">
+          <label>Product<select id="variant-product" required><option value="">Select product</option></select></label>
+          <label>Variant name<input id="variant-name" required maxlength="120" placeholder="Black / L"></label>
+          <label>Variant image URL<input id="variant-image" type="url" placeholder="https://…"></label>
+          <label>Qikink Store SKU<input id="variant-qikink-sku" maxlength="160" placeholder="Leave blank until verified"></label>
+          <label class="check"><input id="variant-active" type="checkbox" checked> Active</label>
+          <div class="wide actions"><button class="primary" type="submit">Add variant</button><span id="variant-message" class="message"></span></div>
+        </form>
+        <div class="table-wrap"><table><thead><tr><th>Product</th><th>Variant</th><th>Qikink SKU</th><th>Status</th></tr></thead><tbody id="variants-body"><tr><td colspan="4">Loading…</td></tr></tbody></table></div>
+      </section>
+      <section class="panel">
         <p class="eyebrow">CATEGORIES</p><h2>Manage categories</h2>
         <form id="category-form" class="category-form"><input id="category-name" placeholder="New category name" required><input id="category-slug" placeholder="category-slug" required><button class="primary" type="submit">Add category</button></form>
         <div id="category-items" class="category-items"></div>

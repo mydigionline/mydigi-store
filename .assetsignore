@@ -1,0 +1,10 @@
+# Keep repository and database implementation files out of public static assets.
+/.github/
+.git/
+.supabase/
+supabase/
+*.md
+*.sql
+.gitignore
+.assetsignore
+wrangler.jsonc
