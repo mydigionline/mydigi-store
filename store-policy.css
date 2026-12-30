@@ -35,3 +35,11 @@
   flex-wrap: wrap;
   gap: 10px;
 }
+
+.international-policy-indicator{margin:10px 0 4px;padding:9px 10px;border-left:3px solid var(--orange);background:#f8f0e5;color:var(--ink);font-size:12px;line-height:1.55}
+.international-policy-indicator a{color:var(--orange);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.international-consent{padding:13px 14px;border:1px solid var(--line);border-left:3px solid var(--orange);border-radius:5px;background:#fffaf3;color:var(--ink);font-size:12px;line-height:1.6}
+.international-consent p{margin:4px 0 9px}
+.international-consent a{color:var(--orange);font-weight:700;text-decoration:underline}
+.international-consent-label{display:flex;align-items:flex-start;gap:9px;margin-top:10px;font-weight:600}
+.international-consent-label input{flex:0 0 auto;margin-top:3px;accent-color:var(--orange)}
