@@ -9,6 +9,24 @@ const effectivePrice=p=>activeOffer(p)?Number(p.offer_price):Number(p.selling_pr
 function renderCategories(){
   $("#category-list").innerHTML=categories.map(c=>`<button class="category-chip ${c===selectedCategory?"active":""}" data-category="${safe(c)}">${safe(c)}</button>`).join("");
 }
+function updateCatalogueStructuredData(){
+  // Publish only catalogue facts already returned by the live database; no invented price or stock claims.
+  let node=document.getElementById("catalogue-structured-data");
+  if(!node){node=document.createElement("script");node.id="catalogue-structured-data";node.type="application/ld+json";document.head.appendChild(node);}
+  const items=products.map((p,index)=>({
+    "@type":"ListItem",
+    "position":index+1,
+    "item":{
+      "@type":"Product",
+      "name":p.name,
+      ...(p.description?{"description":p.description}:{}),
+      ...(p.image_url?{"image":[p.image_url]}:{}),
+      ...(p.category?{"category":p.category}:{}),
+      "brand":{"@type":"Brand","name":"MYDIGI Store"}
+    }
+  }));
+  node.textContent=JSON.stringify({"@context":"https://schema.org","@type":"ItemList","name":"MYDIGI Store published product catalogue","numberOfItems":items.length,"itemListElement":items});
+}
 function renderProducts(){
   const q=$("#search").value.trim().toLowerCase();
   const shown=products.filter(p=>(selectedCategory==="All"||p.category===selectedCategory)&&(`${p.name} ${p.category} ${p.description||""}`.toLowerCase().includes(q)));
@@ -50,6 +68,7 @@ async function loadCatalogue(){
     }
     const byProduct=new Map();for(const v of variants){if(!byProduct.has(v.product_id))byProduct.set(v.product_id,[]);byProduct.get(v.product_id).push(v);}
     products=live.map(p=>({...p,product_type:p.product_type==="domestic"?"domestic":"international",category:p.categories?.name||"General",variants:byProduct.get(p.id)||[]}));
+    updateCatalogueStructuredData();
     categories=["All",...(cr.data||[]).map(c=>c.name)];
     $("#catalogue-notice").textContent=products.length?"Live catalogue connected. Published products only.":"No published products are available yet. Add and publish products in Admin.";
     renderCategories();renderProducts();renderCart();
