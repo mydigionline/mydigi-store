@@ -166,18 +166,18 @@
     cjStatus.textContent = action === "details" ? "Loading CJ product details…" : action === "inventory" ? "Checking CJ inventory…" : "Verifying the $1.22 CJ variant and importing a draft…";
     button.disabled = true;
     try {
+      // Import is a client-side catalogue write, not a gateway action.
+      // The gateway only supports search, details and inventory.
+      const requestAction = action === "import" ? "details" : action;
       const { data, error } = await db.functions.invoke("cj-admin-gateway", {
-        body: { action, productId }
+        body: { action: requestAction, productId }
       });
       if (error) throw error;
       if (!data?.success) throw new Error(data?.message || "CJ request failed");
       showCjResponse(data);
       if (action === "import") {
         if (productId !== CJ_LUNCHBOX_ID) throw new Error("This import is restricted to the selected lunch box.");
-        const detailResult = await db.functions.invoke("cj-admin-gateway", { body: { action: "details", productId } });
-        if (detailResult.error) throw detailResult.error;
-        if (!detailResult.data?.success) throw new Error(detailResult.data?.message || "CJ details unavailable");
-        const p = detailResult.data.product || {};
+        const p = data.product || data.data || {};
         const variants = p.variants || p.variantList || p.productSkuList || p.skuList || [];
         const match = variants.find(v => String(v.variantSku || v.sku || v.productSku || "") === CJ_LUNCHBOX_SKU
           && Math.abs(Number(v.variantSellPrice ?? v.sellPrice ?? v.price ?? v.variantPrice) - 1.22) < 0.005);
