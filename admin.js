@@ -163,74 +163,23 @@
     const action = detailsButton ? "details" : inventoryButton ? "inventory" : "import";
     const productId = button.dataset.cjDetails || button.dataset.cjInventory || button.dataset.cjImport;
     if (!productId) return;
-    cjStatus.textContent = action === "details" ? "Loading CJ product details…" : action === "inventory" ? "Checking CJ inventory…" : "Verifying the $1.22 CJ variant and importing a draft…";
+    cjStatus.textContent = action === "details" ? "Loading full CJ product details…" : action === "inventory" ? "Checking CJ inventory…" : "Verifying the exact $1.22 variant and securely importing an unpublished draft…";
     button.disabled = true;
     try {
-      // Import is a client-side catalogue write, not a gateway action.
-      // The gateway only supports search, details and inventory.
-      const requestAction = action === "import" ? "details" : action;
-      const { data, error } = await db.functions.invoke("cj-admin-gateway", {
-        body: { action: requestAction, productId }
-      });
+      const requestAction = action === "import" ? "import-lunchbox-draft" : action;
+      const { data, error } = await db.functions.invoke("cj-admin-gateway", { body: { action: requestAction, productId } });
       if (error) throw error;
       if (!data?.success) throw new Error(data?.message || "CJ request failed");
       showCjResponse(data);
       if (action === "import") {
-        if (productId !== CJ_LUNCHBOX_ID) throw new Error("This import is restricted to the selected lunch box.");
-        const p = data.product || data.data || {};
-        const variants = p.variants || p.variantList || p.productSkuList || p.skuList || [];
-        const match = variants.find(v => String(v.variantSku || v.sku || v.productSku || "") === CJ_LUNCHBOX_SKU
-          && Math.abs(Number(v.variantSellPrice ?? v.sellPrice ?? v.price ?? v.variantPrice) - 1.22) < 0.005);
-        if (!match) throw new Error("CJ details did not confirm the exact $1.22 variant SKU. No product was created.");
-        const name = String(p.productNameEn || p.productName || p.name || "Portable Foldable Silicone Lunch Box").trim();
-        const rawImages = [p.productImage, ...(Array.isArray(p.productImageList) ? p.productImageList : []),
-          ...(Array.isArray(p.images) ? p.images : []), match.variantImage].filter(x => typeof x === "string" && /^https?:\/\//i.test(x));
-        const gallery = [...new Set(rawImages)].slice(0, 12);
-        if (!gallery.length) throw new Error("CJ did not return usable product pictures. No product was created.");
-        const slug = "portable-foldable-silicone-lunch-box";
-        const existing = await db.from("products").select("id").eq("slug", slug).maybeSingle();
-        if (existing.error) throw existing.error;
-        if (existing.data) throw new Error("This lunch box draft already exists in MYDIGI. No duplicate was created.");
-        const productInsert = await db.from("products").insert({
-          name, slug, description: String(p.description || p.productDescription || "Portable foldable silicone lunch box. International product supplied through CJdropshipping."),
-          image_url: gallery[0], gallery_urls: gallery, selling_price: 0, is_published: false,
-          stock_status: "out_of_stock", product_type: "international", product_format: "physical",
-          show_variant_selector: true, qikink_enabled: false
-        }).select("id").single();
-        if (productInsert.error) throw productInsert.error;
-        const supplierId = "a5100fcd-444f-47fd-ad40-722364efda77";
-        const supplierInsert = await db.from("supplier_products").insert({
-          supplier_id: supplierId, product_id: productInsert.data.id, supplier_sku: CJ_LUNCHBOX_SKU,
-          supplier_cost: 1.22, supplier_stock: 0,
-          supplier_product_url: "https://www.cjdropshipping.com/product/portable-foldable-silicone-lunch-box-p-" + productId.toLowerCase(),
-          last_synced_at: new Date().toISOString()
-        });
-        if (supplierInsert.error) {
-          await db.from("products").delete().eq("id", productInsert.data.id);
-          throw supplierInsert.error;
-        }
-        const variantInsert = await db.from("product_variants").insert({
-          product_id: productInsert.data.id, variant_name: String(match.variantNameEn || match.variantName || match.variantKey || "Lowest-price variant"),
-          supplier_variant_id: String(match.vid || match.variantId || match.id || ""), supplier_sku: CJ_LUNCHBOX_SKU,
-          supplier_cost: 1.22, image_url: match.variantImage || gallery[0], is_active: true
-        });
-        if (variantInsert.error) {
-          await db.from("supplier_products").delete().eq("product_id", productInsert.data.id);
-          await db.from("products").delete().eq("id", productInsert.data.id);
-          throw variantInsert.error;
-        }
-        cjStatus.textContent = "Imported as an unpublished draft. $1.22 variant and pictures saved. Selling price and live stock still need verification; it is not visible to customers.";
+        cjStatus.textContent = "Draft imported securely into MYDIGI admin. It remains unpublished and out of stock until selling price, inventory and shipping are verified.";
         await loadAll();
       } else {
-        cjStatus.textContent = action === "details"
-          ? "CJ product details retrieved. No MYDIGI product was changed."
-          : "CJ inventory retrieved. No MYDIGI stock value was changed.";
+        cjStatus.textContent = action === "details" ? "Full CJ product details retrieved, including variants. No MYDIGI product was changed." : "CJ inventory retrieved. No MYDIGI stock value was changed.";
       }
     } catch (error) {
       cjStatus.textContent = error?.message || "CJ request failed.";
-    } finally {
-      button.disabled = false;
-    }
+    } finally { button.disabled = false; }
   });
 
   $("#qikink-audit-orders").addEventListener("click", async () => {
